@@ -1,7 +1,9 @@
+'use client'
+
 import { useTheme } from 'next-themes'
 import type { SVGProps } from 'react'
 
-import { Button } from './ui/button'
+import { Button } from '@/components/ui/button'
 
 const Icon = (props: SVGProps<SVGSVGElement>) => {
   return (
@@ -26,13 +28,14 @@ const Icon = (props: SVGProps<SVGSVGElement>) => {
 }
 
 const ToggleTheme = () => {
-  const { theme, setTheme } = useTheme()
+  const { resolvedTheme, setTheme } = useTheme()
 
   return (
     <Button
       size="icon"
       variant="ghost"
-      onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+      aria-label="Toggle theme"
+      onClick={() => setTheme(resolvedTheme === 'light' ? 'dark' : 'light')}
     >
       <div className="transition-all dark:rotate-180">
         <Icon />

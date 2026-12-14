@@ -1,0 +1,67 @@
+'use client'
+
+import { authClient } from '@/auth/client'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Separator } from '@/components/ui/separator'
+import { formatDate } from '@/lib/date'
+
+import { ProfileGithub } from './profile-github'
+import { ProfileName } from './profile-name'
+
+type User = typeof authClient.$Infer.Session.user
+
+type ProfileDialogProps = {
+  user: User
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}
+
+const roleLabels: Record<string, string> = {
+  user: 'User',
+  maintainer: 'Maintainer',
+  admin: 'Admin',
+}
+
+const ProfileDialog = ({ user, open, onOpenChange }: ProfileDialogProps) => {
+  const rows = [
+    { label: 'Username', value: user.displayUsername ?? user.username },
+    { label: 'Email', value: user.email },
+    { label: 'Role', value: roleLabels[user.role ?? 'user'] },
+    { label: 'Member since', value: formatDate(user.createdAt) },
+  ]
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Profile</DialogTitle>
+          <DialogDescription>Your account details.</DialogDescription>
+        </DialogHeader>
+        <dl className="grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-3">
+          <div className="contents">
+            <dt className="text-muted-foreground self-start pt-1.5">Name</dt>
+            <dd className="min-w-0">
+              <ProfileName name={user.name} />
+            </dd>
+          </div>
+          {rows.map(({ label, value }) => (
+            <div key={label} className="contents">
+              <dt className="text-muted-foreground">{label}</dt>
+              <dd className="truncate">{value ?? '—'}</dd>
+            </div>
+          ))}
+        </dl>
+        <Separator />
+        <ProfileGithub />
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+export { ProfileDialog }

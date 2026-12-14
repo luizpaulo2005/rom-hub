@@ -58,7 +58,7 @@ com painel para admins e mantenedores e área pública.
 | brands | name, slug |
 | devices | brand, marketName, codename (único), soc, releaseYear, launchAndroid, lastOfficialAndroid, specs (jsonb) |
 | device_variants | device, model, region, notes |
-| roms | name, website, sourceRepo, status (active/paused/discontinued) |
+| roms | name, slug, website, sourceRepo, status (active/paused/discontinued) |
 
 - Todas: `approvalStatus` (pending/approved/rejected), `submittedBy`,
   `reviewedBy`, `reviewedAt`, `rejectionReason`.
@@ -127,7 +127,7 @@ com painel para admins e mantenedores e área pública.
 
 - Container `max-w-5xl px-4`, `main` com `py-10`
 - Header `border-b`: logo `rom` + `.hub` em `text-muted-foreground` ·
-  Brands · Devices · Projects · tema ·
+  Brands · Devices · ROMs · Projects · tema ·
   menu do usuário (ou Sign in)
 - Cards: `rounded-xl ring-1 ring-foreground/10 p-4`, ícone lucide `size-4`
   muted, título `font-medium`, descrição muted, grid `sm:2 / lg:3`
@@ -145,6 +145,7 @@ com painel para admins e mantenedores e área pública.
   Latest releases, Request support
 - `/brands`, `/brands/[slug]`
 - `/devices`, `/devices/[codename]`: specs, variantes, projects públicos
+- `/roms`, `/roms/[slug]`: status da ROM e projects públicos
 - `/projects`, `/projects/[slug]`: status e releases publicadas
 - `/projects/[slug]/[tag]`: changelog, checks, bugs, arquivos
 - `/status`

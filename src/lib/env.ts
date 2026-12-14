@@ -4,12 +4,19 @@ const envSchema = z.object({
   NODE_ENV: z
     .enum(['development', 'production', 'test'])
     .default('development'),
-  DATABASE_URL: z.url(),
+  NEXT_PUBLIC_TIMEZONE: z.string().refine((timeZone) => {
+    try {
+      Intl.DateTimeFormat('en-US', { timeZone })
+      return true
+    } catch {
+      return false
+    }
+  }, 'Invalid IANA time zone'),
 })
 
 const rawEnv = {
-  DATABASE_URL: process.env.DATABASE_URL,
   NODE_ENV: process.env.NODE_ENV,
+  NEXT_PUBLIC_TIMEZONE: process.env.NEXT_PUBLIC_TIMEZONE,
 }
 
 const env = envSchema.parse(rawEnv)

@@ -1,0 +1,30 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v7
+
+      # a tag vem do `changeset git-tag`; as notas são o trecho da versão no
+      # CHANGELOG
+      - name: Create release
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          versao="${tag#v}"
+          awk -v v="## $versao" '$0 == v { f = 1; next } /^## / { if (f) exit } f' CHANGELOG.md > notas.md
+          gh release create "$tag" --verify-tag --title "rom.hub $versao" --notes-file notas.md

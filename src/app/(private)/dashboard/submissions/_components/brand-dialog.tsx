@@ -24,12 +24,12 @@ import {
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { slugify } from '@/lib/slug'
+import { submitAction } from '@/lib/submit-action'
 import { type BrandFormInput, brandFormSchema } from '@/lib/validation/brands'
 
 import { saveBrand } from '../_actions/brands'
 import type { BrandRow } from '../_lib/queries'
 import { reviewHint, savedMessage } from '../_lib/review-hint'
-import { submitAction } from '../_lib/submit-action'
 
 type BrandFormProps = {
   brand?: BrandRow

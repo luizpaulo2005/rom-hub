@@ -33,6 +33,7 @@ import {
 } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { defaultSpecs } from '@/lib/specs'
+import { submitAction } from '@/lib/submit-action'
 import {
   type DeviceFormInput,
   deviceFormSchema,
@@ -41,7 +42,6 @@ import {
 import { saveDevice } from '../_actions/devices'
 import type { BrandOption, DeviceRow } from '../_lib/queries'
 import { reviewHint, savedMessage } from '../_lib/review-hint'
-import { submitAction } from '../_lib/submit-action'
 import { SpecsEditor } from './specs-editor'
 import { VariantsEditor } from './variants-editor'
 

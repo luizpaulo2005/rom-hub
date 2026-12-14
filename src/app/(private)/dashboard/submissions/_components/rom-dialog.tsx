@@ -24,12 +24,12 @@ import {
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { slugify } from '@/lib/slug'
+import { submitAction } from '@/lib/submit-action'
 import { type RomFormInput, romFormSchema } from '@/lib/validation/roms'
 
 import { saveRom } from '../_actions/roms'
 import type { RomRow } from '../_lib/queries'
 import { reviewHint, savedMessage } from '../_lib/review-hint'
-import { submitAction } from '../_lib/submit-action'
 
 type RomFormProps = { rom?: RomRow; canReview: boolean; onDone: () => void }
 

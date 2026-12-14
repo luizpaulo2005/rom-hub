@@ -1,8 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useDialog } from '@/hooks/use-dialog'
 
 import type {
   BrandRow,
@@ -16,20 +15,6 @@ import { DeviceDialog } from './device-dialog'
 import { RomDialog } from './rom-dialog'
 import { type Column, SubmissionsTable } from './submissions-table'
 import { VariantDialog } from './variant-dialog'
-
-// o item fica guardado ao fechar para o conteúdo não trocar durante a animação
-type DialogState<T> = { open: boolean; item?: T }
-
-const useDialog = <T,>() => {
-  const [state, setState] = useState<DialogState<T>>({ open: false })
-
-  return {
-    ...state,
-    openNew: () => setState({ open: true }),
-    openEdit: (item: T) => setState({ open: true, item }),
-    onOpenChange: (open: boolean) => setState((prev) => ({ ...prev, open })),
-  }
-}
 
 const mono = (value: string) => <span className="font-mono">{value}</span>
 
@@ -120,7 +105,7 @@ const PageContent = ({
             itemLabel="brand"
             emptyMessage="You haven't submitted any brands yet."
             onNew={brandDialog.openNew}
-            onEdit={brandDialog.openEdit}
+            onEdit={brandDialog.openWith}
           />
         </TabsContent>
         <TabsContent value="devices">
@@ -130,7 +115,7 @@ const PageContent = ({
             itemLabel="device"
             emptyMessage="You haven't submitted any devices yet."
             onNew={deviceDialog.openNew}
-            onEdit={deviceDialog.openEdit}
+            onEdit={deviceDialog.openWith}
           />
         </TabsContent>
         <TabsContent value="variants">
@@ -140,7 +125,7 @@ const PageContent = ({
             itemLabel="variant"
             emptyMessage="You haven't submitted variants for approved devices yet."
             onNew={variantDialog.openNew}
-            onEdit={variantDialog.openEdit}
+            onEdit={variantDialog.openWith}
           />
         </TabsContent>
         <TabsContent value="roms">
@@ -150,7 +135,7 @@ const PageContent = ({
             itemLabel="ROM"
             emptyMessage="You haven't submitted any ROMs yet."
             onNew={romDialog.openNew}
-            onEdit={romDialog.openEdit}
+            onEdit={romDialog.openWith}
           />
         </TabsContent>
       </Tabs>

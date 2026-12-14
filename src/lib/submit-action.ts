@@ -4,10 +4,11 @@ import { toast } from 'sonner'
 import type { ActionResult } from '@/lib/action-result'
 
 // chama a server action e aplica o resultado no form: erros por campo vão
-// para o setError, a mensagem geral para o toast. Devolve true no sucesso
+// para o setError (null quando não há form), a mensagem geral para o toast.
+// Devolve true no sucesso
 const submitAction = async <T extends FieldValues>(
   action: () => Promise<ActionResult>,
-  setError: UseFormSetError<T>,
+  setError: UseFormSetError<T> | null,
   successMessage: string,
 ) => {
   try {
@@ -19,7 +20,7 @@ const submitAction = async <T extends FieldValues>(
     }
 
     Object.entries(result.fieldErrors ?? {}).forEach(([field, message]) =>
-      setError(field as Path<T>, { message }),
+      setError?.(field as Path<T>, { message }),
     )
     toast.error(result.error)
   } catch (error) {

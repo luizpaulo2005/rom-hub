@@ -31,6 +31,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { submitAction } from '@/lib/submit-action'
 import {
   standaloneVariantFormSchema,
   type VariantFormInput,
@@ -39,7 +40,6 @@ import {
 import { saveVariant } from '../_actions/devices'
 import type { DeviceOption, VariantRow } from '../_lib/queries'
 import { reviewHint, savedMessage } from '../_lib/review-hint'
-import { submitAction } from '../_lib/submit-action'
 
 type VariantFormProps = {
   variant?: VariantRow

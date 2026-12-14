@@ -1,3 +1,4 @@
+import { Footer } from '@/components/footer'
 import { Header } from '@/components/header'
 import { QueryProvider } from '@/providers/query'
 
@@ -9,7 +10,8 @@ const PrivateLayout = ({
       <QueryProvider>
         <section className="flex min-h-screen w-full flex-col">
           <Header />
-          {children}
+          <div className="flex-1">{children}</div>
+          <Footer />
         </section>
       </QueryProvider>
     </main>

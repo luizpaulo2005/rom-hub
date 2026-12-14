@@ -23,23 +23,22 @@ import {
   FieldLabel,
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { useActionMutation } from '@/hooks/use-action-mutation'
 import { slugify } from '@/lib/slug'
-import { submitAction } from '@/lib/submit-action'
 import { type BrandFormInput, brandFormSchema } from '@/lib/validation/brands'
 
-import { saveBrand } from '../_actions/brands'
-import type { BrandRow } from '../_lib/queries'
-import { reviewHint, savedMessage } from '../_lib/review-hint'
+import type { BrandItem, CatalogSave } from './types'
 
 type BrandFormProps = {
-  brand?: BrandRow
-  canReview: boolean
+  brand?: BrandItem
+  save: CatalogSave<BrandFormInput>
+  successMessage: string
   onDone: () => void
 }
 
-const BrandForm = ({ brand, canReview, onDone }: BrandFormProps) => {
+const BrandForm = ({ brand, save, successMessage, onDone }: BrandFormProps) => {
   const {
-    formState: { errors, isSubmitting, dirtyFields },
+    formState: { errors, dirtyFields },
     handleSubmit,
     register,
     setError,
@@ -58,18 +57,15 @@ const BrandForm = ({ brand, canReview, onDone }: BrandFormProps) => {
     },
   })
 
-  const handleSave = async (data: BrandFormInput) => {
-    const saved = await submitAction(
-      () => saveBrand(data, brand?.id),
-      setError,
-      savedMessage('Brand', canReview, !!brand),
-    )
-
-    if (saved) onDone()
-  }
+  const { mutate, isPending } = useActionMutation({
+    action: (data: BrandFormInput) => save(data, brand?.id),
+    successMessage,
+    setError,
+    onSuccess: onDone,
+  })
 
   return (
-    <form className="contents" onSubmit={handleSubmit(handleSave)}>
+    <form className="contents" onSubmit={handleSubmit((data) => mutate(data))}>
       <DialogBody>
         <FieldGroup>
           <Field data-invalid={!!errors.name}>
@@ -79,7 +75,7 @@ const BrandForm = ({ brand, canReview, onDone }: BrandFormProps) => {
               placeholder="Xiaomi"
               autoFocus
               aria-invalid={!!errors.name}
-              disabled={isSubmitting}
+              disabled={isPending}
               {...nameField}
             />
             <FieldError errors={[errors.name]} />
@@ -91,7 +87,7 @@ const BrandForm = ({ brand, canReview, onDone }: BrandFormProps) => {
               placeholder="xiaomi"
               className="font-mono"
               aria-invalid={!!errors.slug}
-              disabled={isSubmitting}
+              disabled={isPending}
               {...register('slug')}
             />
             <FieldDescription>Used in the brand URL.</FieldDescription>
@@ -100,13 +96,11 @@ const BrandForm = ({ brand, canReview, onDone }: BrandFormProps) => {
         </FieldGroup>
       </DialogBody>
       <DialogFooter>
-        <DialogClose
-          render={<Button variant="outline" disabled={isSubmitting} />}
-        >
+        <DialogClose render={<Button variant="outline" disabled={isPending} />}>
           Cancel
         </DialogClose>
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting && <Loader2 className="animate-spin" />}
+        <Button type="submit" disabled={isPending}>
+          {isPending && <Loader2 className="animate-spin" />}
           {brand ? 'Save changes' : 'Submit'}
         </Button>
       </DialogFooter>
@@ -117,28 +111,31 @@ const BrandForm = ({ brand, canReview, onDone }: BrandFormProps) => {
 type BrandDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
-  brand?: BrandRow
-  canReview: boolean
+  brand?: BrandItem
+  save: CatalogSave<BrandFormInput>
+  description: string
+  successMessage: string
 }
 
 const BrandDialog = ({
   open,
   onOpenChange,
   brand,
-  canReview,
+  save,
+  description,
+  successMessage,
 }: BrandDialogProps) => {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{brand ? 'Edit brand' : 'New brand'}</DialogTitle>
-          <DialogDescription>
-            {reviewHint(canReview, !!brand)}
-          </DialogDescription>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <BrandForm
           brand={brand}
-          canReview={canReview}
+          save={save}
+          successMessage={successMessage}
           onDone={() => onOpenChange(false)}
         />
       </DialogContent>

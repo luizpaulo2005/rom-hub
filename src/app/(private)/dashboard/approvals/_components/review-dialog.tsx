@@ -17,8 +17,8 @@ import {
 } from '@/components/ui/dialog'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Textarea } from '@/components/ui/textarea'
+import { useActionMutation } from '@/hooks/use-action-mutation'
 import type { CatalogKind } from '@/lib/catalog-review'
-import { submitAction } from '@/lib/submit-action'
 import { type RejectFormInput, rejectFormSchema } from '@/lib/validation/review'
 
 import { approveItem, rejectItem } from '../_actions/review'
@@ -41,9 +41,8 @@ const ReviewPanel = ({
   onDone,
 }: ReviewPanelProps) => {
   const [isRejecting, setIsRejecting] = useState(false)
-  const [isApproving, setIsApproving] = useState(false)
   const {
-    formState: { errors, isSubmitting },
+    formState: { errors },
     handleSubmit,
     register,
     setError,
@@ -52,32 +51,26 @@ const ReviewPanel = ({
     defaultValues: { rejectionReason: '' },
   })
 
-  const isBusy = isApproving || isSubmitting
+  const approve = useActionMutation({
+    action: () => approveItem(kind, itemId),
+    successMessage: 'Approved.',
+    onSuccess: onDone,
+  })
 
-  const handleApprove = async () => {
-    setIsApproving(true)
-    const approved = await submitAction(
-      () => approveItem(kind, itemId),
-      null,
-      'Approved.',
-    )
-    setIsApproving(false)
+  const reject = useActionMutation({
+    action: (data: RejectFormInput) => rejectItem(kind, itemId, data),
+    successMessage: 'Rejected. The author can edit and resubmit it.',
+    setError,
+    onSuccess: onDone,
+  })
 
-    if (approved) onDone()
-  }
-
-  const handleReject = async (data: RejectFormInput) => {
-    const rejected = await submitAction(
-      () => rejectItem(kind, itemId, data),
-      setError,
-      'Rejected. The author can edit and resubmit it.',
-    )
-
-    if (rejected) onDone()
-  }
+  const isBusy = approve.isPending || reject.isPending
 
   return (
-    <form className="contents" onSubmit={handleSubmit(handleReject)}>
+    <form
+      className="contents"
+      onSubmit={handleSubmit((data) => reject.mutate(data))}
+    >
       <DialogBody className="flex flex-col gap-6">
         {children}
         {blockedReason && !isRejecting && (
@@ -114,7 +107,7 @@ const ReviewPanel = ({
               Back
             </Button>
             <Button type="submit" variant="destructive" disabled={isBusy}>
-              {isSubmitting && <Loader2 className="animate-spin" />}
+              {reject.isPending && <Loader2 className="animate-spin" />}
               Reject
             </Button>
           </>
@@ -131,9 +124,9 @@ const ReviewPanel = ({
             <Button
               type="button"
               disabled={isBusy || !!blockedReason}
-              onClick={handleApprove}
+              onClick={() => approve.mutate(undefined)}
             >
-              {isApproving && <Loader2 className="animate-spin" />}
+              {approve.isPending && <Loader2 className="animate-spin" />}
               Approve
             </Button>
           </>

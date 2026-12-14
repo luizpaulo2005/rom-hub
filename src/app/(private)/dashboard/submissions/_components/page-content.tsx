@@ -1,5 +1,13 @@
 'use client'
 
+import { saveBrand } from '@/actions/brands'
+import { saveDevice, saveVariant } from '@/actions/devices'
+import { saveRom } from '@/actions/roms'
+import { BrandDialog } from '@/components/catalog/brand-dialog'
+import { DeviceDialog } from '@/components/catalog/device-dialog'
+import { RomDialog } from '@/components/catalog/rom-dialog'
+import { VariantDialog } from '@/components/catalog/variant-dialog'
+import { type DataTableColumn } from '@/components/data-table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useDialog } from '@/hooks/use-dialog'
 
@@ -10,20 +18,17 @@ import type {
   Submissions,
   VariantRow,
 } from '../_lib/queries'
-import { BrandDialog } from './brand-dialog'
-import { DeviceDialog } from './device-dialog'
-import { RomDialog } from './rom-dialog'
-import { type Column, SubmissionsTable } from './submissions-table'
-import { VariantDialog } from './variant-dialog'
+import { reviewHint, savedMessage } from '../_lib/review-hint'
+import { SubmissionsTable } from './submissions-table'
 
 const mono = (value: string) => <span className="font-mono">{value}</span>
 
-const brandColumns: Column<BrandRow>[] = [
+const brandColumns: DataTableColumn<BrandRow>[] = [
   { header: 'Name', cell: ({ name }) => name, className: 'font-medium' },
   { header: 'Slug', cell: ({ slug }) => mono(slug) },
 ]
 
-const deviceColumns: Column<DeviceRow>[] = [
+const deviceColumns: DataTableColumn<DeviceRow>[] = [
   {
     header: 'Device',
     cell: ({ marketName, brand }) => (
@@ -37,7 +42,7 @@ const deviceColumns: Column<DeviceRow>[] = [
   { header: 'Variants', cell: ({ variants }) => variants.length },
 ]
 
-const variantColumns: Column<VariantRow>[] = [
+const variantColumns: DataTableColumn<VariantRow>[] = [
   {
     header: 'Model',
     cell: ({ model }) => mono(model),
@@ -57,7 +62,7 @@ const variantColumns: Column<VariantRow>[] = [
   { header: 'Region', cell: ({ region }) => region ?? '—' },
 ]
 
-const romColumns: Column<RomRow>[] = [
+const romColumns: DataTableColumn<RomRow>[] = [
   { header: 'Name', cell: ({ name }) => name, className: 'font-medium' },
   { header: 'Slug', cell: ({ slug }) => mono(slug) },
 ]
@@ -143,27 +148,42 @@ const PageContent = ({
         open={brandDialog.open}
         onOpenChange={brandDialog.onOpenChange}
         brand={brandDialog.item}
-        canReview={canReview}
+        save={saveBrand}
+        description={reviewHint(canReview, !!brandDialog.item)}
+        successMessage={savedMessage('Brand', canReview, !!brandDialog.item)}
       />
       <DeviceDialog
         open={deviceDialog.open}
         onOpenChange={deviceDialog.onOpenChange}
         device={deviceDialog.item}
         brandOptions={brandOptions}
-        canReview={canReview}
+        save={saveDevice}
+        description={reviewHint(canReview, !!deviceDialog.item)}
+        successMessage={savedMessage('Device', canReview, !!deviceDialog.item)}
+        brandHint={
+          canReview ? undefined : 'Approved brands and your own pending ones.'
+        }
       />
       <VariantDialog
         open={variantDialog.open}
         onOpenChange={variantDialog.onOpenChange}
         variant={variantDialog.item}
         deviceOptions={deviceOptions}
-        canReview={canReview}
+        save={saveVariant}
+        description={reviewHint(canReview, !!variantDialog.item)}
+        successMessage={savedMessage(
+          'Variant',
+          canReview,
+          !!variantDialog.item,
+        )}
       />
       <RomDialog
         open={romDialog.open}
         onOpenChange={romDialog.onOpenChange}
         rom={romDialog.item}
-        canReview={canReview}
+        save={saveRom}
+        description={reviewHint(canReview, !!romDialog.item)}
+        successMessage={savedMessage('ROM', canReview, !!romDialog.item)}
       />
     </>
   )

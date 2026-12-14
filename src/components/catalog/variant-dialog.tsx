@@ -31,32 +31,32 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { submitAction } from '@/lib/submit-action'
+import { useActionMutation } from '@/hooks/use-action-mutation'
 import {
   standaloneVariantFormSchema,
   type VariantFormInput,
 } from '@/lib/validation/devices'
 
-import { saveVariant } from '../_actions/devices'
-import type { DeviceOption, VariantRow } from '../_lib/queries'
-import { reviewHint, savedMessage } from '../_lib/review-hint'
+import type { CatalogSave, DeviceOption, VariantItem } from './types'
 
 type VariantFormProps = {
-  variant?: VariantRow
+  variant?: VariantItem
   deviceOptions: DeviceOption[]
-  canReview: boolean
+  save: CatalogSave<VariantFormInput>
+  successMessage: string
   onDone: () => void
 }
 
 const VariantForm = ({
   variant,
   deviceOptions,
-  canReview,
+  save,
+  successMessage,
   onDone,
 }: VariantFormProps) => {
   const {
     control,
-    formState: { errors, isSubmitting },
+    formState: { errors },
     handleSubmit,
     register,
     setError,
@@ -77,18 +77,15 @@ const VariantForm = ({
     label: `${marketName} (${codename})`,
   }))
 
-  const handleSave = async (data: VariantFormInput) => {
-    const saved = await submitAction(
-      () => saveVariant(data, variant?.id),
-      setError,
-      savedMessage('Variant', canReview, !!variant),
-    )
-
-    if (saved) onDone()
-  }
+  const { mutate, isPending } = useActionMutation({
+    action: (data: VariantFormInput) => save(data, variant?.id),
+    successMessage,
+    setError,
+    onSuccess: onDone,
+  })
 
   return (
-    <form className="contents" onSubmit={handleSubmit(handleSave)}>
+    <form className="contents" onSubmit={handleSubmit((data) => mutate(data))}>
       <DialogBody>
         <FieldGroup>
           <Field data-invalid={!!errors.deviceId}>
@@ -101,7 +98,7 @@ const VariantForm = ({
                   items={deviceItems}
                   value={field.value || null}
                   onValueChange={(value) => field.onChange(value ?? '')}
-                  disabled={isSubmitting}
+                  disabled={isPending}
                 >
                   <SelectTrigger
                     id="variant-device"
@@ -139,7 +136,7 @@ const VariantForm = ({
               placeholder="M2101K6G"
               className="font-mono"
               aria-invalid={!!errors.model}
-              disabled={isSubmitting}
+              disabled={isPending}
               {...register('model')}
             />
             <FieldError errors={[errors.model]} />
@@ -150,7 +147,7 @@ const VariantForm = ({
               id="variant-region"
               placeholder="Global"
               aria-invalid={!!errors.region}
-              disabled={isSubmitting}
+              disabled={isPending}
               {...register('region')}
             />
             <FieldError errors={[errors.region]} />
@@ -160,7 +157,7 @@ const VariantForm = ({
             <Textarea
               id="variant-notes"
               aria-invalid={!!errors.notes}
-              disabled={isSubmitting}
+              disabled={isPending}
               {...register('notes')}
             />
             <FieldError errors={[errors.notes]} />
@@ -168,13 +165,11 @@ const VariantForm = ({
         </FieldGroup>
       </DialogBody>
       <DialogFooter>
-        <DialogClose
-          render={<Button variant="outline" disabled={isSubmitting} />}
-        >
+        <DialogClose render={<Button variant="outline" disabled={isPending} />}>
           Cancel
         </DialogClose>
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting && <Loader2 className="animate-spin" />}
+        <Button type="submit" disabled={isPending}>
+          {isPending && <Loader2 className="animate-spin" />}
           {variant ? 'Save changes' : 'Submit'}
         </Button>
       </DialogFooter>
@@ -185,9 +180,11 @@ const VariantForm = ({
 type VariantDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
-  variant?: VariantRow
+  variant?: VariantItem
   deviceOptions: DeviceOption[]
-  canReview: boolean
+  save: CatalogSave<VariantFormInput>
+  description: string
+  successMessage: string
 }
 
 const VariantDialog = ({
@@ -195,21 +192,22 @@ const VariantDialog = ({
   onOpenChange,
   variant,
   deviceOptions,
-  canReview,
+  save,
+  description,
+  successMessage,
 }: VariantDialogProps) => {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{variant ? 'Edit variant' : 'New variant'}</DialogTitle>
-          <DialogDescription>
-            {reviewHint(canReview, !!variant)}
-          </DialogDescription>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <VariantForm
           variant={variant}
           deviceOptions={deviceOptions}
-          canReview={canReview}
+          save={save}
+          successMessage={successMessage}
           onDone={() => onOpenChange(false)}
         />
       </DialogContent>

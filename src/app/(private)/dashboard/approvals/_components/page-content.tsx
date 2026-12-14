@@ -1,9 +1,11 @@
 'use client'
 
+import { type DataTableColumn } from '@/components/data-table'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useDialog } from '@/hooks/use-dialog'
+import { submitterLabel } from '@/lib/submitter-label'
 
 import type {
   Queue,
@@ -18,17 +20,17 @@ import {
   SpecsTable,
   VariantsTable,
 } from './item-details'
-import { type Column, QueueTable, submitterLabel } from './queue-table'
+import { QueueTable } from './queue-table'
 import { ReviewDialog } from './review-dialog'
 
 const mono = (value: string) => <span className="font-mono">{value}</span>
 
-const brandColumns: Column<QueueBrand>[] = [
+const brandColumns: DataTableColumn<QueueBrand>[] = [
   { header: 'Name', cell: ({ name }) => name, className: 'font-medium' },
   { header: 'Slug', cell: ({ slug }) => mono(slug) },
 ]
 
-const deviceColumns: Column<QueueDevice>[] = [
+const deviceColumns: DataTableColumn<QueueDevice>[] = [
   {
     header: 'Device',
     cell: ({ marketName, brand }) => (
@@ -47,7 +49,7 @@ const deviceColumns: Column<QueueDevice>[] = [
   { header: 'Variants', cell: ({ variants }) => variants.length },
 ]
 
-const variantColumns: Column<QueueVariant>[] = [
+const variantColumns: DataTableColumn<QueueVariant>[] = [
   {
     header: 'Model',
     cell: ({ model }) => mono(model),
@@ -67,7 +69,7 @@ const variantColumns: Column<QueueVariant>[] = [
   { header: 'Region', cell: ({ region }) => region ?? '—' },
 ]
 
-const romColumns: Column<QueueRom>[] = [
+const romColumns: DataTableColumn<QueueRom>[] = [
   { header: 'Name', cell: ({ name }) => name, className: 'font-medium' },
   { header: 'Slug', cell: ({ slug }) => mono(slug) },
 ]

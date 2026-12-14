@@ -8,6 +8,7 @@ import { db } from '@/db'
 import { uniqueViolationColumns } from '@/db/errors'
 import { brands } from '@/db/schema'
 import type { ActionResult } from '@/lib/action-result'
+import { getEditorId, notApproved, notEditor } from '@/lib/catalog-review'
 import {
   alreadyTaken,
   editableStatuses,
@@ -81,4 +82,37 @@ const saveBrand = async (
   return { ok: true }
 }
 
-export { saveBrand }
+// edição do catálogo aprovado (admin): qualquer autor, a aprovação continua
+const updateApprovedBrand = async (
+  input: BrandFormInput,
+  id?: string,
+): Promise<ActionResult> => {
+  if (!(await getEditorId())) return notEditor
+
+  const parsed = brandFormSchema.safeParse(input)
+
+  if (!parsed.success || !id || !z.uuid().safeParse(id).success) {
+    return invalidInput
+  }
+
+  try {
+    const [updated] = await db
+      .update(brands)
+      .set(parsed.data)
+      .where(and(eq(brands.id, id), eq(brands.approvalStatus, 'approved')))
+      .returning({ id: brands.id })
+
+    if (!updated) return notApproved
+  } catch (error) {
+    const taken = takenErrors(error)
+
+    if (taken) return taken
+    throw error
+  }
+
+  refresh()
+
+  return { ok: true }
+}
+
+export { saveBrand, updateApprovedBrand }

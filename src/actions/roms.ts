@@ -6,8 +6,9 @@ import { z } from 'zod'
 
 import { db } from '@/db'
 import { uniqueViolationColumns } from '@/db/errors'
-import { roms } from '@/db/schema'
+import { roms, type RomStatus, romStatuses } from '@/db/schema'
 import type { ActionResult } from '@/lib/action-result'
+import { getEditorId, notApproved, notEditor } from '@/lib/catalog-review'
 import {
   alreadyTaken,
   editableStatuses,
@@ -79,4 +80,63 @@ const saveRom = async (
   return { ok: true }
 }
 
-export { saveRom }
+// edição do catálogo aprovado (admin): qualquer autor, a aprovação continua
+const updateApprovedRom = async (
+  input: RomFormInput,
+  id?: string,
+): Promise<ActionResult> => {
+  if (!(await getEditorId())) return notEditor
+
+  const parsed = romFormSchema.safeParse(input)
+
+  if (!parsed.success || !id || !z.uuid().safeParse(id).success) {
+    return invalidInput
+  }
+
+  try {
+    const [updated] = await db
+      .update(roms)
+      .set(parsed.data)
+      .where(and(eq(roms.id, id), eq(roms.approvalStatus, 'approved')))
+      .returning({ id: roms.id })
+
+    if (!updated) return notApproved
+  } catch (error) {
+    const taken = takenErrors(error)
+
+    if (taken) return taken
+    throw error
+  }
+
+  refresh()
+
+  return { ok: true }
+}
+
+// status de ciclo de vida da ROM; só o admin muda, e só em ROM aprovada
+const setRomStatus = async (
+  id: string,
+  status: RomStatus,
+): Promise<ActionResult> => {
+  if (!(await getEditorId())) return notEditor
+
+  const parsed = z
+    .object({ id: z.uuid(), status: z.enum(romStatuses) })
+    .safeParse({ id, status })
+
+  if (!parsed.success) return invalidInput
+
+  const [updated] = await db
+    .update(roms)
+    .set({ status: parsed.data.status })
+    .where(and(eq(roms.id, id), eq(roms.approvalStatus, 'approved')))
+    .returning({ id: roms.id })
+
+  if (!updated) return notApproved
+
+  refresh()
+
+  return { ok: true }
+}
+
+export { saveRom, setRomStatus, updateApprovedRom }

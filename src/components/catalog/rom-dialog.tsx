@@ -23,19 +23,22 @@ import {
   FieldLabel,
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { useActionMutation } from '@/hooks/use-action-mutation'
 import { slugify } from '@/lib/slug'
-import { submitAction } from '@/lib/submit-action'
 import { type RomFormInput, romFormSchema } from '@/lib/validation/roms'
 
-import { saveRom } from '../_actions/roms'
-import type { RomRow } from '../_lib/queries'
-import { reviewHint, savedMessage } from '../_lib/review-hint'
+import type { CatalogSave, RomItem } from './types'
 
-type RomFormProps = { rom?: RomRow; canReview: boolean; onDone: () => void }
+type RomFormProps = {
+  rom?: RomItem
+  save: CatalogSave<RomFormInput>
+  successMessage: string
+  onDone: () => void
+}
 
-const RomForm = ({ rom, canReview, onDone }: RomFormProps) => {
+const RomForm = ({ rom, save, successMessage, onDone }: RomFormProps) => {
   const {
-    formState: { errors, isSubmitting, dirtyFields },
+    formState: { errors, dirtyFields },
     handleSubmit,
     register,
     setError,
@@ -59,18 +62,15 @@ const RomForm = ({ rom, canReview, onDone }: RomFormProps) => {
     },
   })
 
-  const handleSave = async (data: RomFormInput) => {
-    const saved = await submitAction(
-      () => saveRom(data, rom?.id),
-      setError,
-      savedMessage('ROM', canReview, !!rom),
-    )
-
-    if (saved) onDone()
-  }
+  const { mutate, isPending } = useActionMutation({
+    action: (data: RomFormInput) => save(data, rom?.id),
+    successMessage,
+    setError,
+    onSuccess: onDone,
+  })
 
   return (
-    <form className="contents" onSubmit={handleSubmit(handleSave)}>
+    <form className="contents" onSubmit={handleSubmit((data) => mutate(data))}>
       <DialogBody>
         <FieldGroup>
           <Field data-invalid={!!errors.name}>
@@ -80,7 +80,7 @@ const RomForm = ({ rom, canReview, onDone }: RomFormProps) => {
               placeholder="LineageOS"
               autoFocus
               aria-invalid={!!errors.name}
-              disabled={isSubmitting}
+              disabled={isPending}
               {...nameField}
             />
             <FieldError errors={[errors.name]} />
@@ -92,7 +92,7 @@ const RomForm = ({ rom, canReview, onDone }: RomFormProps) => {
               placeholder="lineageos"
               className="font-mono"
               aria-invalid={!!errors.slug}
-              disabled={isSubmitting}
+              disabled={isPending}
               {...register('slug')}
             />
             <FieldDescription>Used in the ROM URL.</FieldDescription>
@@ -105,7 +105,7 @@ const RomForm = ({ rom, canReview, onDone }: RomFormProps) => {
               type="url"
               placeholder="https://lineageos.org"
               aria-invalid={!!errors.website}
-              disabled={isSubmitting}
+              disabled={isPending}
               {...register('website')}
             />
             <FieldError errors={[errors.website]} />
@@ -117,7 +117,7 @@ const RomForm = ({ rom, canReview, onDone }: RomFormProps) => {
               type="url"
               placeholder="https://github.com/LineageOS"
               aria-invalid={!!errors.sourceRepo}
-              disabled={isSubmitting}
+              disabled={isPending}
               {...register('sourceRepo')}
             />
             <FieldError errors={[errors.sourceRepo]} />
@@ -125,13 +125,11 @@ const RomForm = ({ rom, canReview, onDone }: RomFormProps) => {
         </FieldGroup>
       </DialogBody>
       <DialogFooter>
-        <DialogClose
-          render={<Button variant="outline" disabled={isSubmitting} />}
-        >
+        <DialogClose render={<Button variant="outline" disabled={isPending} />}>
           Cancel
         </DialogClose>
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting && <Loader2 className="animate-spin" />}
+        <Button type="submit" disabled={isPending}>
+          {isPending && <Loader2 className="animate-spin" />}
           {rom ? 'Save changes' : 'Submit'}
         </Button>
       </DialogFooter>
@@ -142,21 +140,31 @@ const RomForm = ({ rom, canReview, onDone }: RomFormProps) => {
 type RomDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
-  rom?: RomRow
-  canReview: boolean
+  rom?: RomItem
+  save: CatalogSave<RomFormInput>
+  description: string
+  successMessage: string
 }
 
-const RomDialog = ({ open, onOpenChange, rom, canReview }: RomDialogProps) => {
+const RomDialog = ({
+  open,
+  onOpenChange,
+  rom,
+  save,
+  description,
+  successMessage,
+}: RomDialogProps) => {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{rom ? 'Edit ROM' : 'New ROM'}</DialogTitle>
-          <DialogDescription>{reviewHint(canReview, !!rom)}</DialogDescription>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <RomForm
           rom={rom}
-          canReview={canReview}
+          save={save}
+          successMessage={successMessage}
           onDone={() => onOpenChange(false)}
         />
       </DialogContent>

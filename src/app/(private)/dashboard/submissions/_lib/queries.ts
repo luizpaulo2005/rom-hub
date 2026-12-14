@@ -63,13 +63,9 @@ type BrandRow = Submissions['brands'][number]
 type DeviceRow = Submissions['devices'][number]
 type VariantRow = Submissions['variants'][number]
 type RomRow = Submissions['roms'][number]
-type BrandOption = Submissions['brandOptions'][number]
-type DeviceOption = Submissions['deviceOptions'][number]
 
 export {
-  type BrandOption,
   type BrandRow,
-  type DeviceOption,
   type DeviceRow,
   getSubmissions,
   type RomRow,

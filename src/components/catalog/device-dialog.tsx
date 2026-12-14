@@ -32,23 +32,21 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
+import { useActionMutation } from '@/hooks/use-action-mutation'
 import { defaultSpecs } from '@/lib/specs'
-import { submitAction } from '@/lib/submit-action'
 import {
   type DeviceFormInput,
   deviceFormSchema,
 } from '@/lib/validation/devices'
 
-import { saveDevice } from '../_actions/devices'
-import type { BrandOption, DeviceRow } from '../_lib/queries'
-import { reviewHint, savedMessage } from '../_lib/review-hint'
 import { SpecsEditor } from './specs-editor'
+import type { BrandOption, CatalogSave, DeviceItem } from './types'
 import { VariantsEditor } from './variants-editor'
 
 // valores do form: o banco guarda null, os inputs trabalham com ''. Brand que
 // saiu das opções (ex.: rejeitada) começa vazia para ser escolhida de novo
 const toFormValues = (
-  device: DeviceRow | undefined,
+  device: DeviceItem | undefined,
   brandOptions: BrandOption[],
 ): DeviceFormInput => ({
   brandId: brandOptions.some(({ id }) => id === device?.brandId)
@@ -62,7 +60,7 @@ const toFormValues = (
   lastOfficialAndroid: device?.lastOfficialAndroid ?? '',
   specs: device ? device.specs : defaultSpecs,
   variants:
-    device?.variants.map(({ model, region, notes }) => ({
+    device?.variants?.map(({ model, region, notes }) => ({
       model,
       region: region ?? '',
       notes: notes ?? '',
@@ -70,21 +68,27 @@ const toFormValues = (
 })
 
 type DeviceFormProps = {
-  device?: DeviceRow
+  device?: DeviceItem
   brandOptions: BrandOption[]
-  canReview: boolean
+  save: CatalogSave<DeviceFormInput>
+  successMessage: string
+  brandHint?: string
+  showVariants: boolean
   onDone: () => void
 }
 
 const DeviceForm = ({
   device,
   brandOptions,
-  canReview,
+  save,
+  successMessage,
+  brandHint,
+  showVariants,
   onDone,
 }: DeviceFormProps) => {
   const {
     control,
-    formState: { errors, isSubmitting },
+    formState: { errors },
     handleSubmit,
     register,
     setError,
@@ -98,18 +102,15 @@ const DeviceForm = ({
     label: name,
   }))
 
-  const handleSave = async (data: DeviceFormInput) => {
-    const saved = await submitAction(
-      () => saveDevice(data, device?.id),
-      setError,
-      savedMessage('Device', canReview, !!device),
-    )
-
-    if (saved) onDone()
-  }
+  const { mutate, isPending } = useActionMutation({
+    action: (data: DeviceFormInput) => save(data, device?.id),
+    successMessage,
+    setError,
+    onSuccess: onDone,
+  })
 
   return (
-    <form className="contents" onSubmit={handleSubmit(handleSave)}>
+    <form className="contents" onSubmit={handleSubmit((data) => mutate(data))}>
       <DialogBody className="flex flex-col gap-6">
         <FieldGroup className="grid gap-4 sm:grid-cols-2">
           <Field data-invalid={!!errors.brandId}>
@@ -122,7 +123,7 @@ const DeviceForm = ({
                   items={brandItems}
                   value={field.value || null}
                   onValueChange={(value) => field.onChange(value ?? '')}
-                  disabled={isSubmitting}
+                  disabled={isPending}
                 >
                   <SelectTrigger
                     id="device-brand"
@@ -146,11 +147,7 @@ const DeviceForm = ({
                 </Select>
               )}
             />
-            {!canReview && (
-              <FieldDescription>
-                Approved brands and your own pending ones.
-              </FieldDescription>
-            )}
+            {brandHint && <FieldDescription>{brandHint}</FieldDescription>}
             <FieldError errors={[errors.brandId]} />
           </Field>
           <Field data-invalid={!!errors.marketName}>
@@ -159,7 +156,7 @@ const DeviceForm = ({
               id="device-market-name"
               placeholder="Redmi Note 10 Pro"
               aria-invalid={!!errors.marketName}
-              disabled={isSubmitting}
+              disabled={isPending}
               {...register('marketName')}
             />
             <FieldError errors={[errors.marketName]} />
@@ -171,7 +168,7 @@ const DeviceForm = ({
               placeholder="sweet"
               className="font-mono"
               aria-invalid={!!errors.codename}
-              disabled={isSubmitting}
+              disabled={isPending}
               {...register('codename')}
             />
             <FieldError errors={[errors.codename]} />
@@ -182,7 +179,7 @@ const DeviceForm = ({
               id="device-soc"
               placeholder="Snapdragon 732G"
               aria-invalid={!!errors.soc}
-              disabled={isSubmitting}
+              disabled={isPending}
               {...register('soc')}
             />
             <FieldError errors={[errors.soc]} />
@@ -194,7 +191,7 @@ const DeviceForm = ({
               inputMode="numeric"
               placeholder="2021"
               aria-invalid={!!errors.releaseYear}
-              disabled={isSubmitting}
+              disabled={isPending}
               {...register('releaseYear')}
             />
             <FieldError errors={[errors.releaseYear]} />
@@ -207,7 +204,7 @@ const DeviceForm = ({
               id="device-launch-android"
               placeholder="11"
               aria-invalid={!!errors.launchAndroid}
-              disabled={isSubmitting}
+              disabled={isPending}
               {...register('launchAndroid')}
             />
             <FieldError errors={[errors.launchAndroid]} />
@@ -220,7 +217,7 @@ const DeviceForm = ({
               id="device-last-android"
               placeholder="13"
               aria-invalid={!!errors.lastOfficialAndroid}
-              disabled={isSubmitting}
+              disabled={isPending}
               {...register('lastOfficialAndroid')}
             />
             <FieldError errors={[errors.lastOfficialAndroid]} />
@@ -231,24 +228,26 @@ const DeviceForm = ({
           control={control}
           register={register}
           errors={errors.specs}
-          disabled={isSubmitting}
+          disabled={isPending}
         />
-        <Separator />
-        <VariantsEditor
-          control={control}
-          register={register}
-          errors={errors.variants}
-          disabled={isSubmitting}
-        />
+        {showVariants && (
+          <>
+            <Separator />
+            <VariantsEditor
+              control={control}
+              register={register}
+              errors={errors.variants}
+              disabled={isPending}
+            />
+          </>
+        )}
       </DialogBody>
       <DialogFooter>
-        <DialogClose
-          render={<Button variant="outline" disabled={isSubmitting} />}
-        >
+        <DialogClose render={<Button variant="outline" disabled={isPending} />}>
           Cancel
         </DialogClose>
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting && <Loader2 className="animate-spin" />}
+        <Button type="submit" disabled={isPending}>
+          {isPending && <Loader2 className="animate-spin" />}
           {device ? 'Save changes' : 'Submit'}
         </Button>
       </DialogFooter>
@@ -259,9 +258,14 @@ const DeviceForm = ({
 type DeviceDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
-  device?: DeviceRow
+  device?: DeviceItem
   brandOptions: BrandOption[]
-  canReview: boolean
+  save: CatalogSave<DeviceFormInput>
+  description: string
+  successMessage: string
+  brandHint?: string
+  // no catálogo aprovado as variantes são itens próprios, editados à parte
+  showVariants?: boolean
 }
 
 const DeviceDialog = ({
@@ -269,21 +273,26 @@ const DeviceDialog = ({
   onOpenChange,
   device,
   brandOptions,
-  canReview,
+  save,
+  description,
+  successMessage,
+  brandHint,
+  showVariants = true,
 }: DeviceDialogProps) => {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{device ? 'Edit device' : 'New device'}</DialogTitle>
-          <DialogDescription>
-            {reviewHint(canReview, !!device)}
-          </DialogDescription>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <DeviceForm
           device={device}
           brandOptions={brandOptions}
-          canReview={canReview}
+          save={save}
+          successMessage={successMessage}
+          brandHint={brandHint}
+          showVariants={showVariants}
           onDone={() => onOpenChange(false)}
         />
       </DialogContent>

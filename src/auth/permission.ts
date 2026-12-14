@@ -22,4 +22,14 @@ const hasPermission = async (
   return success
 }
 
-export { getSession, hasPermission, type Permissions }
+// id do usuário logado, se o cargo dele tem as permissões; senão null
+const getUserIdWithPermission = async (permissions: Permissions) => {
+  const session = await getSession()
+
+  if (!session) return null
+  if (!(await hasPermission(session.user.role, permissions))) return null
+
+  return session.user.id
+}
+
+export { getSession, getUserIdWithPermission, hasPermission, type Permissions }

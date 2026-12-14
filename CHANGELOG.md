@@ -1,5 +1,16 @@
 # rom-hub
 
+## 0.6.0
+
+### Minor Changes
+
+- 45ccc5e: Add the Catalog page where admins edit approved brands, devices, variants and ROMs and change ROM status
+- 7d763a8: Add the Approvals page where admins review pending catalog submissions, approving them or rejecting with a reason
+
+### Patch Changes
+
+- 1c8437b: Run catalog form submissions and reviews through React Query mutations
+
 ## 0.5.0
 
 ### Minor Changes

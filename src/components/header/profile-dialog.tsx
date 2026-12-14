@@ -3,6 +3,7 @@
 import { authClient } from '@/auth/client'
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -43,22 +44,24 @@ const ProfileDialog = ({ user, open, onOpenChange }: ProfileDialogProps) => {
           <DialogTitle>Profile</DialogTitle>
           <DialogDescription>Your account details.</DialogDescription>
         </DialogHeader>
-        <dl className="grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-3">
-          <div className="contents">
-            <dt className="text-muted-foreground self-start pt-1.5">Name</dt>
-            <dd className="min-w-0">
-              <ProfileName name={user.name} />
-            </dd>
-          </div>
-          {rows.map(({ label, value }) => (
-            <div key={label} className="contents">
-              <dt className="text-muted-foreground">{label}</dt>
-              <dd className="truncate">{value ?? '—'}</dd>
+        <DialogBody className="flex flex-col gap-4">
+          <dl className="grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-3">
+            <div className="contents">
+              <dt className="text-muted-foreground self-start pt-1.5">Name</dt>
+              <dd className="min-w-0">
+                <ProfileName name={user.name} />
+              </dd>
             </div>
-          ))}
-        </dl>
-        <Separator />
-        <ProfileGithub />
+            {rows.map(({ label, value }) => (
+              <div key={label} className="contents">
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd className="truncate">{value ?? '—'}</dd>
+              </div>
+            ))}
+          </dl>
+          <Separator />
+          <ProfileGithub />
+        </DialogBody>
       </DialogContent>
     </Dialog>
   )

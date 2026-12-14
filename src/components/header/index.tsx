@@ -6,6 +6,7 @@ import { ToggleTheme } from './toggle-theme'
 import { UserMenu } from './user-menu'
 
 const links = [
+  { href: '/brands', label: 'Brands' },
   { href: '/devices', label: 'Devices' },
   { href: '/roms', label: 'ROMs' },
   { href: '/projects', label: 'Projects' },

@@ -1,5 +1,14 @@
 # rom-hub
 
+## 0.5.0
+
+### Minor Changes
+
+- 165d792: Add the catalog schema (brands, devices, device variants, ROMs) with approval fields and the My submissions page to submit and edit catalog items
+- e18310c: Cap dialogs at 85vh with a fixed header and footer and a scrollable body
+- f527537: Add error and global error pages with a retry action
+- 2fbd378: Add a not-found page
+
 ## 0.4.0
 
 ### Minor Changes

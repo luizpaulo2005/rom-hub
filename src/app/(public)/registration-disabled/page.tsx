@@ -1,6 +1,11 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { buttonVariants } from '@/components/ui/button'
+
+const metadata: Metadata = {
+  title: 'Registration disabled',
+}
 
 const Page = () => {
   return (
@@ -17,4 +22,4 @@ const Page = () => {
   )
 }
 
-export default Page
+export { metadata, Page as default }

@@ -1,9 +1,14 @@
+import type { Metadata } from 'next'
 import { connection } from 'next/server'
 import { Suspense } from 'react'
 
 import { envServer } from '@/lib/env-server'
 
 import { PageContent } from './_components/page-content'
+
+const metadata: Metadata = {
+  title: 'Sign in',
+}
 
 const SignInForm = async () => {
   // lê o ALLOW_REGISTRATION em runtime, não no build
@@ -20,4 +25,4 @@ const Page = () => {
   )
 }
 
-export default Page
+export { metadata, Page as default }

@@ -27,6 +27,7 @@ const maintainerLinks = [
 
 const adminLinks = [
   { href: '/dashboard/approvals', label: 'Approvals' },
+  { href: '/dashboard/catalog', label: 'Catalog' },
   { href: '/dashboard/users', label: 'Users' },
   { href: '/dashboard/notices', label: 'Notices' },
 ]

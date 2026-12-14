@@ -3,7 +3,9 @@ import './globals.css'
 import type { Metadata } from 'next'
 import { Geist, Geist_Mono as GeistMono } from 'next/font/google'
 
+import { Toaster } from '@/components/ui/sonner'
 import { cn } from '@/lib/utils'
+import { ProgressProvider } from '@/providers/progress'
 import { ThemeProvider } from '@/providers/theme'
 
 const fontSans = Geist({
@@ -35,7 +37,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     >
       <body>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          {children}
+          <ProgressProvider>
+            <Toaster richColors />
+            {children}
+          </ProgressProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -127,7 +127,7 @@ com painel para admins e mantenedores e área pública.
 
 - Container `max-w-5xl px-4`, `main` com `py-10`
 - Header `border-b`: logo `rom` + `.hub` em `text-muted-foreground` ·
-  Brands · Devices · Projects · busca `Ctrl K` (Command + Dialog) · tema ·
+  Brands · Devices · Projects · tema ·
   menu do usuário (ou Sign in)
 - Cards: `rounded-xl ring-1 ring-foreground/10 p-4`, ícone lucide `size-4`
   muted, título `font-medium`, descrição muted, grid `sm:2 / lg:3`
@@ -166,7 +166,7 @@ com painel para admins e mantenedores e área pública.
 ## 9. Fases
 
 1. Base: scaffold, changesets, Drizzle, Better Auth, cargos, login com GitHub
-2. Layout: header, menu do usuário, tema, busca `Ctrl K`
+2. Layout: header, menu do usuário, tema, rodapé
 3. Catálogo: CRUD + specs + fila de aprovação
 4. Projects e releases: arquivos e variantes
 5. Checks e bugs

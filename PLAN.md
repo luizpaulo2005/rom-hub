@@ -37,12 +37,15 @@ com painel para admins e mantenedores e área pública.
 
 ## 3. Contas e cargos
 
-- Cadastro aberto. Conta nasce pendente, sem permissão.
-- Admin aprova a conta e define o cargo, ou convida com conta já aprovada.
+- Cadastro controlado por `ALLOW_REGISTRATION` (e-mail/senha e GitHub).
+- Conta nasce como `user`. Admin promove a `maintainer` ou `admin`.
+- GitHub com o mesmo e-mail de uma conta existente não é vinculado sozinho
+  (evita pre-account takeover): o usuário entra com a senha e conecta o GitHub
+  no perfil.
 
 | Cargo | Pode |
 |---|---|
-| admin | aprovar contas, catálogo e pedidos; gerenciar cargos; editar catálogo aprovado; status de ROM; avisos |
+| admin | aprovar catálogo e pedidos; gerenciar cargos; editar catálogo aprovado; status de ROM; avisos |
 | maintainer | sugerir itens do catálogo, CRUD dos próprios projects e releases |
 | user | ver o público, pedir suporte a device |
 
@@ -146,21 +149,23 @@ com painel para admins e mantenedores e área pública.
 - `/projects/[slug]/[tag]`: changelog, checks, bugs, arquivos
 - `/status`
 - `/changelog`: `CHANGELOG.md` do hub (opcional)
-- `/login`, `/signup`
+- `/sign-in`, `/sign-up` (sem `ALLOW_REGISTRATION`, `/sign-up` redireciona
+  para `/sign-in`)
+- `/choose-username`: login do GitHub inválido ou ocupado (exige sessão)
+- `/registration-disabled`: GitHub sem conta com o cadastro desligado
 
 ### Menu do usuário
 
-- My projects
-- My releases
-- My submissions
+- Profile (dialog: nome editável, username, e-mail, cargo, data de cadastro,
+  contas conectadas)
 - My requests
+- My projects, My releases, My submissions (maintainer e admin)
 - Approvals, Users, Notices (admin)
-- Settings
 - Sign out
 
 ## 9. Fases
 
-1. Base: scaffold, changesets, Drizzle, Better Auth, cargos, conta pendente
+1. Base: scaffold, changesets, Drizzle, Better Auth, cargos, login com GitHub
 2. Layout: header, menu do usuário, tema, busca `Ctrl K`
 3. Catálogo: CRUD + specs + fila de aprovação
 4. Projects e releases: arquivos e variantes

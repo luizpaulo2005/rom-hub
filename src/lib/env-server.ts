@@ -5,12 +5,16 @@ const envSchema = z.object({
   BETTER_AUTH_SECRET: z.string().nonempty(),
   BETTER_AUTH_URL: z.url(),
   DATABASE_URL: z.url(),
+  GITHUB_CLIENT_ID: z.string().nonempty(),
+  GITHUB_CLIENT_SECRET: z.string().nonempty(),
 })
 
 const rawEnv = {
   BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
   BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
   DATABASE_URL: process.env.DATABASE_URL,
+  GITHUB_CLIENT_ID: process.env.GITHUB_CLIENT_ID,
+  GITHUB_CLIENT_SECRET: process.env.GITHUB_CLIENT_SECRET,
   ALLOW_REGISTRATION: process.env.ALLOW_REGISTRATION === 'true',
 }
 

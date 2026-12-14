@@ -2,8 +2,6 @@ import { adminAc } from 'better-auth/plugins/admin/access'
 
 import { ac } from './access-control'
 
-const pending = ac.newRole({})
-
 const user = ac.newRole({
   deviceRequest: ['create'],
 })
@@ -24,6 +22,6 @@ const admin = ac.newRole({
   notice: ['create', 'update', 'delete'],
 })
 
-const roles = { pending, user, maintainer, admin }
+const roles = { user, maintainer, admin }
 
 export { roles }

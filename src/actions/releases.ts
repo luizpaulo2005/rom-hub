@@ -1,0 +1,149 @@
+'use server'
+
+import { eq } from 'drizzle-orm'
+import { refresh } from 'next/cache'
+import { z } from 'zod'
+
+import { getUserIdWithPermission } from '@/auth/permission'
+import { db } from '@/db'
+import { uniqueViolationColumns } from '@/db/errors'
+import { releaseFiles, releases, releaseVariants } from '@/db/schema'
+import type { ActionResult } from '@/lib/action-result'
+import { alreadyTaken, invalidInput } from '@/lib/catalog-submission'
+import {
+  type ReleaseFormInput,
+  releaseFormSchema,
+} from '@/lib/validation/releases'
+
+// release faz parte do project: as permissões são as de project
+const forbidden: ActionResult = {
+  ok: false,
+  error: 'You are not allowed to manage releases.',
+}
+
+const releaseNotFound: ActionResult = {
+  ok: false,
+  error: 'This release was not found.',
+}
+
+const isUuid = (id: string) => z.uuid().safeParse(id).success
+
+// a release precisa ser de um project do próprio usuário
+const isOwnRelease = async (id: string, userId: string) =>
+  !!(await db.query.releases.findFirst({
+    where: { id, project: { ownerId: userId } },
+    columns: { id: true },
+  }))
+
+// sem id cria; com id edita. Variantes e arquivos do form substituem os
+// anteriores; as variantes precisam ser aprovadas e do device do project
+const saveRelease = async (
+  input: ReleaseFormInput,
+  id?: string,
+): Promise<ActionResult> => {
+  const userId = await getUserIdWithPermission({ project: ['update'] })
+
+  if (!userId) return forbidden
+
+  const parsed = releaseFormSchema.safeParse(input)
+
+  if (!parsed.success || (id && !isUuid(id))) return invalidInput
+
+  const { variantIds, files, ...release } = parsed.data
+
+  const project = await db.query.projects.findFirst({
+    where: { id: release.projectId, ownerId: userId },
+    columns: { deviceId: true },
+  })
+
+  if (!project) {
+    return {
+      ok: false,
+      error: 'Select one of your projects.',
+      fieldErrors: { projectId: 'This project is not available' },
+    }
+  }
+
+  if (variantIds.length) {
+    const variants = await db.query.deviceVariants.findMany({
+      where: {
+        id: { in: variantIds },
+        deviceId: project.deviceId,
+        approvalStatus: 'approved',
+      },
+      columns: { id: true },
+    })
+
+    if (variants.length !== variantIds.length) {
+      return {
+        ok: false,
+        error: 'Select approved variants of the project device.',
+        fieldErrors: { variantIds: 'Some variants are not available' },
+      }
+    }
+  }
+
+  if (id && !(await isOwnRelease(id, userId))) return releaseNotFound
+
+  try {
+    await db.transaction(async (tx) => {
+      let releaseId = id
+
+      if (!releaseId) {
+        const [created] = await tx
+          .insert(releases)
+          .values(release)
+          .returning({ id: releases.id })
+
+        releaseId = created.id
+      } else {
+        await tx.update(releases).set(release).where(eq(releases.id, releaseId))
+        await tx
+          .delete(releaseVariants)
+          .where(eq(releaseVariants.releaseId, releaseId))
+        await tx
+          .delete(releaseFiles)
+          .where(eq(releaseFiles.releaseId, releaseId))
+      }
+
+      if (variantIds.length) {
+        await tx
+          .insert(releaseVariants)
+          .values(variantIds.map((variantId) => ({ releaseId, variantId })))
+      }
+
+      if (files.length) {
+        await tx
+          .insert(releaseFiles)
+          .values(files.map((file) => ({ ...file, releaseId })))
+      }
+    })
+  } catch (error) {
+    if (uniqueViolationColumns(error)?.includes('versionTag')) {
+      return alreadyTaken({
+        versionTag: 'This project already has this version tag',
+      })
+    }
+    throw error
+  }
+
+  refresh()
+
+  return { ok: true }
+}
+
+const deleteRelease = async (id: string): Promise<ActionResult> => {
+  const userId = await getUserIdWithPermission({ project: ['delete'] })
+
+  if (!userId) return forbidden
+  if (!isUuid(id)) return invalidInput
+  if (!(await isOwnRelease(id, userId))) return releaseNotFound
+
+  await db.delete(releases).where(eq(releases.id, id))
+
+  refresh()
+
+  return { ok: true }
+}
+
+export { deleteRelease, saveRelease }

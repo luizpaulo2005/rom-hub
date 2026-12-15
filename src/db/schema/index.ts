@@ -6,4 +6,6 @@ export {
 export * from './auth'
 export * from './brands'
 export * from './devices'
+export * from './projects'
+export * from './releases'
 export * from './roms'

@@ -91,6 +91,49 @@ const relations = defineRelations(schema, (r) => ({
       alias: 'romReviewer',
     }),
   },
+  projects: {
+    owner: r.one.user({
+      from: r.projects.ownerId,
+      to: r.user.id,
+      optional: false,
+    }),
+    device: r.one.devices({
+      from: r.projects.deviceId,
+      to: r.devices.id,
+      optional: false,
+    }),
+    rom: r.one.roms({
+      from: r.projects.romId,
+      to: r.roms.id,
+      optional: false,
+    }),
+    releases: r.many.releases({
+      from: r.projects.id,
+      to: r.releases.projectId,
+    }),
+  },
+  releases: {
+    project: r.one.projects({
+      from: r.releases.projectId,
+      to: r.projects.id,
+      optional: false,
+    }),
+    variants: r.many.deviceVariants({
+      from: r.releases.id.through(r.releaseVariants.releaseId),
+      to: r.deviceVariants.id.through(r.releaseVariants.variantId),
+    }),
+    files: r.many.releaseFiles({
+      from: r.releases.id,
+      to: r.releaseFiles.releaseId,
+    }),
+  },
+  releaseFiles: {
+    release: r.one.releases({
+      from: r.releaseFiles.releaseId,
+      to: r.releases.id,
+      optional: false,
+    }),
+  },
 }))
 
 export { relations }

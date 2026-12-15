@@ -1,5 +1,12 @@
 # rom-hub
 
+## 0.18.0
+
+### Minor Changes
+
+- 4a99209: Let users delete their account from the profile dialog
+- 2933057: Add a privacy policy page, linked from the footer, sign-in and sign-up
+
 ## 0.17.5
 
 ### Patch Changes

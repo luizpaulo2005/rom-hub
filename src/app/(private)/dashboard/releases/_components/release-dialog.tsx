@@ -134,7 +134,8 @@ const ReleaseForm = ({ release, projectOptions, onDone }: ReleaseFormProps) => {
                     // as variantes são do device do project anterior
                     setValue('variantIds', [])
                   }}
-                  disabled={isPending}
+                  // a release não muda de project depois de criada
+                  disabled={isPending || !!release}
                 >
                   <SelectTrigger
                     id="release-project"
@@ -158,6 +159,11 @@ const ReleaseForm = ({ release, projectOptions, onDone }: ReleaseFormProps) => {
                 </Select>
               )}
             />
+            {release && (
+              <FieldDescription>
+                A release stays in the project where it was created.
+              </FieldDescription>
+            )}
             <FieldError errors={[errors.projectId]} />
           </Field>
           <Field data-invalid={!!errors.versionTag}>

@@ -91,7 +91,24 @@ const saveRelease = async (
     }
   }
 
-  if (id && !(await isOwnRelease(id, userId))) return releaseNotFound
+  const current = id
+    ? await db.query.releases.findFirst({
+        where: { id, project: { ownerId: userId } },
+        columns: { projectId: true },
+      })
+    : undefined
+
+  if (id && !current) return releaseNotFound
+
+  // checks, bugs e eventos do feed são do project: a release não muda de
+  // project depois de criada
+  if (current && current.projectId !== release.projectId) {
+    return {
+      ok: false,
+      error: 'A release cannot move to another project.',
+      fieldErrors: { projectId: 'Locked after creation' },
+    }
+  }
 
   try {
     await db.transaction(async (tx) => {

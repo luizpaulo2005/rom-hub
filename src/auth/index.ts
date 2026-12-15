@@ -63,7 +63,11 @@ const auth = betterAuth({
       generateId: () => uuidv7(),
     },
     useSecureCookies: envServer.BETTER_AUTH_URL?.startsWith('https://'),
-    trustedProxyHeaders: true,
+    // o app só escuta em 127.0.0.1 atrás do túnel do Cloudflare, então o
+    // header é confiável; o x-forwarded-for pode vir com 2 IPs e virar null
+    ipAddress: {
+      ipAddressHeaders: ['cf-connecting-ip'],
+    },
   },
 })
 

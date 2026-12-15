@@ -1,4 +1,4 @@
-const PublicLayout = ({
+const AuthLayout = ({
   children,
 }: Readonly<{ children: React.ReactNode }>) => {
   return (
@@ -8,4 +8,4 @@ const PublicLayout = ({
   )
 }
 
-export default PublicLayout
+export default AuthLayout

@@ -2,7 +2,7 @@ import { Footer } from '@/components/footer'
 import { Header } from '@/components/header'
 import { QueryProvider } from '@/providers/query'
 
-const PrivateLayout = ({
+const AppLayout = ({
   children,
 }: Readonly<{ children: React.ReactNode }>) => {
   return (
@@ -18,4 +18,4 @@ const PrivateLayout = ({
   )
 }
 
-export default PrivateLayout
+export default AppLayout

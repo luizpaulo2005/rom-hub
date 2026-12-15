@@ -1,5 +1,11 @@
 # rom-hub
 
+## 0.24.1
+
+### Patch Changes
+
+- 26dba27: Update the plan's infrastructure table with the current ports, the Umami service and the production domain
+
 ## 0.24.0
 
 ### Minor Changes

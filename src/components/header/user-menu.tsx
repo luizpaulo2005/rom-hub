@@ -122,4 +122,4 @@ const UserMenu = () => {
   )
 }
 
-export { UserMenu }
+export { adminLinks, maintainerLinks, UserMenu }

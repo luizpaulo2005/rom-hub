@@ -8,7 +8,7 @@ const releaseUrl = `${site.repositoryUrl}/releases/tag/v${packageJson.version}`
 
 const Footer = () => {
   return (
-    <footer className="text-muted-foreground flex items-center justify-between border-t py-4 text-sm">
+    <footer className="text-muted-foreground flex flex-col gap-3 border-t px-4 py-4 text-sm sm:flex-row sm:items-center sm:justify-between">
       <p>{site.description}</p>
       <div className="flex items-center gap-4">
         <Link

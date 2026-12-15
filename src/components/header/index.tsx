@@ -2,6 +2,7 @@ import Link from 'next/link'
 
 import { buttonVariants } from '@/components/ui/button'
 
+import { MobileMenu } from './mobile-menu'
 import { ToggleTheme } from './toggle-theme'
 import { UserMenu } from './user-menu'
 
@@ -14,11 +15,11 @@ const links = [
 
 const Header = () => {
   return (
-    <header className="flex items-center justify-between border-b py-2">
+    <header className="flex items-center justify-between gap-2 border-b px-4 py-2">
       <Link href="/" className="font-semibold">
         rom<span className="text-muted-foreground">.hub</span>
       </Link>
-      <nav className="flex items-center gap-1">
+      <nav className="hidden items-center gap-1 md:flex">
         {links.map(({ href, label }) => (
           <Link
             key={href}
@@ -31,7 +32,13 @@ const Header = () => {
       </nav>
       <div className="flex items-center gap-1">
         <ToggleTheme />
-        <UserMenu />
+        {/* abaixo do md os links e o menu do usuário vão para a gaveta */}
+        <div className="hidden md:block">
+          <UserMenu />
+        </div>
+        <div className="md:hidden">
+          <MobileMenu links={links} />
+        </div>
       </div>
     </header>
   )

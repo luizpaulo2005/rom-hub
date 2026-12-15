@@ -1,5 +1,11 @@
 # rom-hub
 
+## 0.11.0
+
+### Minor Changes
+
+- 457309f: Turn the home page into a paginated feed of published projects, releases and status changes, with a short hero for visitors who are not signed in
+
 ## 0.10.0
 
 ### Minor Changes

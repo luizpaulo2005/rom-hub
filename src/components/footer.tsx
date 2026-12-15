@@ -12,6 +12,12 @@ const Footer = () => {
       <p>{site.description}</p>
       <div className="flex items-center gap-4">
         <Link
+          href="/privacy"
+          className="hover:text-foreground transition-colors"
+        >
+          Privacy
+        </Link>
+        <Link
           href="/status"
           className="hover:text-foreground transition-colors"
         >

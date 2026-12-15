@@ -43,6 +43,7 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
       url: url(path),
       changeFrequency: 'daily' as const,
     })),
+    { url: url('/privacy'), changeFrequency: 'yearly' },
     ...brands.map(({ slug }) => ({ url: url(`/brands/${slug}`) })),
     ...devices.map(({ codename, updatedAt }) => ({
       url: url(`/devices/${codename}`),

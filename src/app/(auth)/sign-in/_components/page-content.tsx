@@ -19,6 +19,7 @@ import {
 import { Input } from '@/components/ui/input'
 
 import { GithubButton } from '../../_components/github-button'
+import { PrivacyNote } from '../../_components/privacy-note'
 
 const signInSchema = z.object({
   identifier: z
@@ -120,6 +121,7 @@ const PageContent = ({ allowRegistration }: { allowRegistration: boolean }) => {
         </Button>
       </div>
       <GithubButton disabled={isSubmitting} />
+      <PrivacyNote />
     </form>
   )
 }

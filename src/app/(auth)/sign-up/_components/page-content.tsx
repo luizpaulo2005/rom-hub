@@ -20,6 +20,7 @@ import {
 import { Input } from '@/components/ui/input'
 
 import { GithubButton } from '../../_components/github-button'
+import { PrivacyNote } from '../../_components/privacy-note'
 
 const signUpSchema = z.object({
   name: z.string().trim().nonempty({ error: 'Name is required' }),
@@ -146,6 +147,7 @@ const PageContent = () => {
         </Button>
       </div>
       <GithubButton disabled={isSubmitting} />
+      <PrivacyNote />
     </form>
   )
 }

@@ -1,5 +1,15 @@
 # rom-hub
 
+## 0.13.0
+
+### Minor Changes
+
+- 7cbe5cc: Add discussion threads to public projects and releases: signed-in users comment and reply one level deep, authors edit and delete their own comments, project owners and admins moderate, comments are rate limited and feed cards show the comment count
+
+### Patch Changes
+
+- 404564c: Format code with Prettier
+
 ## 0.12.0
 
 ### Minor Changes

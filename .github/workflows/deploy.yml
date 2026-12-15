@@ -1,0 +1,57 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+  # plano B se o sync do espelho do Gitea não disparar o push
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    # só no Gitea: no GitHub não há runner self-hosted e o job ficaria na fila
+    if: github.server_url != 'https://github.com'
+    runs-on: self-hosted
+
+    defaults:
+      run:
+        working-directory: /var/www/rom-hub
+
+    steps:
+      - name: Pull latest changes
+        run: git pull --ff-only origin main
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # NEXT_PUBLIC_* ficam fixas no build: o .env.production precisa existir antes
+      - name: Check production env
+        run: |
+          if [ ! -f .env.production ]; then
+            echo "::error::.env.production não existe no servidor."
+            exit 1
+          fi
+          if grep -q "$(printf '\r')" .env.production; then
+            echo "::error::.env.production tem quebras de linha CRLF. Converta para LF (dos2unix)."
+            exit 1
+          fi
+
+      # o dotenv embutido no drizzle-kit só lê o .env; as variáveis já
+      # carregadas pelo --env-file não são sobrescritas
+      - name: Run migrations
+        run: node --env-file=.env.production node_modules/drizzle-kit/bin.js migrate
+
+      - name: Build
+        run: pnpm build
+
+      # o server.js standalone não leva public/ nem .next/static/
+      - name: Copy Next.js standalone files
+        run: |
+          if [ -d public ]; then cp -r public .next/standalone/; fi
+          cp -r .next/static .next/standalone/.next/
+
+      - name: Restart service
+        run: pm2 reload ecosystem.config.cjs --only rom-hub --update-env || pm2 start ecosystem.config.cjs --only rom-hub
+
+      - name: Check service status
+        run: pm2 status rom-hub

@@ -4,7 +4,7 @@ const envSchema = z.object({
   ALLOW_REGISTRATION: z.boolean().default(false),
   BETTER_AUTH_SECRET: z.string().nonempty(),
   BETTER_AUTH_URL: z.url(),
-  // /ready do metrics do cloudflared (ex.: http://127.0.0.1:4903/ready);
+  // /ready do metrics do cloudflared (ex.: http://127.0.0.1:6903/ready);
   // sem ela, o /status não mostra o túnel
   CLOUDFLARED_READY_URL: z.url().optional(),
   DATABASE_URL: z.url(),

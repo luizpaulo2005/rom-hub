@@ -20,11 +20,12 @@ com painel para admins e mantenedores e área pública.
 
 | Peça | Onde |
 |---|---|
-| App | servidor próprio, usuário dedicado sem sudo e sem grupo docker, pm2, `127.0.0.1:4900` |
-| Banco | container Postgres subido pelo admin do servidor, `127.0.0.1:4902`, `restart: unless-stopped`. `compose.yml` no repo |
-| Túnel | `cloudflared` → `127.0.0.1:4900`. Metrics em `127.0.0.1:4903` (`/ready`) |
-| Domínio | provável `rom.hub.luizp.com.br` (a definir) |
-| Acesso LAN/VPN | bloco no Caddy, porta 4900 |
+| App | servidor próprio, usuário dedicado sem sudo e sem grupo docker, pm2, `127.0.0.1:6900` |
+| Banco | container Postgres subido pelo admin do servidor, `127.0.0.1:6902`, `restart: unless-stopped`. `compose.yml` no repo |
+| Túnel | `cloudflared` → `127.0.0.1:6900`. Metrics em `127.0.0.1:6903` (`/ready`) |
+| Analytics | Umami self-hosted (profile `analytics` do `compose.yml`), `127.0.0.1:6904` |
+| Domínio | `romhub.luizp.com.br` |
+| Acesso LAN/VPN | bloco no Caddy, porta 6900 |
 | Código | GitHub `luizpaulo2005/rom-hub`, espelho no Gitea |
 | Deploy | runner do Gitea como o usuário do app: `db:migrate` → `build` → `pm2 reload` |
 | Futuro | Vercel + Postgres gerenciado (`pg_dump`/`restore` + troca de env) |

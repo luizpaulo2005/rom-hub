@@ -1,5 +1,11 @@
 # rom-hub
 
+## 0.24.0
+
+### Minor Changes
+
+- 5756fb4: Add cookieless Umami analytics: compose services under the "analytics" profile, proxied through the app's own domain and described in the privacy policy
+
 ## 0.23.0
 
 ### Minor Changes

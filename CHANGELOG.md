@@ -1,5 +1,11 @@
 # rom-hub
 
+## 0.15.0
+
+### Minor Changes
+
+- cd47209: Add notices: admins publish, schedule, edit, end and delete announcements in a new Notices page, and active warning and critical notices show as a banner on every page
+
 ## 0.14.0
 
 ### Minor Changes

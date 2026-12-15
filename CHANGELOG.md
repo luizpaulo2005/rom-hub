@@ -1,5 +1,11 @@
 # rom-hub
 
+## 0.17.4
+
+### Patch Changes
+
+- 578dd3e: Move deploy working directory to /home/luizp/www/rom-hub
+
 ## 0.17.3
 
 ### Patch Changes

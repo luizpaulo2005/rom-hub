@@ -36,7 +36,9 @@ const notices = pgTable(
       .$onUpdate(() => new Date())
       .notNull(),
   },
-  (table) => [index('notices_startsAt_endsAt_idx').on(table.startsAt, table.endsAt)],
+  (table) => [
+    index('notices_startsAt_endsAt_idx').on(table.startsAt, table.endsAt),
+  ],
 )
 
 export { notices, type NoticeSeverity, noticeSeverities }

@@ -53,7 +53,8 @@ const severityHints: Record<NoticeFormInput['severity'], string> = {
   info: 'Shown on the status page only.',
   maintenance: 'Shown on the status page only.',
   warning: 'Also shown as a banner on every page while active.',
-  critical: 'Also shown as a banner on every page while active, above warnings.',
+  critical:
+    'Also shown as a banner on every page while active, above warnings.',
 }
 
 // datas no formato do <input type="datetime-local">, no fuso do site; aviso
@@ -136,7 +137,9 @@ const NoticeForm = ({ notice, onDone }: NoticeFormProps) => {
                       ))}
                     </SelectContent>
                   </Select>
-                  <FieldDescription>{severityHints[field.value]}</FieldDescription>
+                  <FieldDescription>
+                    {severityHints[field.value]}
+                  </FieldDescription>
                 </>
               )}
             />
@@ -178,7 +181,9 @@ const NoticeForm = ({ notice, onDone }: NoticeFormProps) => {
               disabled={isPending}
               {...register('body')}
             />
-            <FieldDescription>Optional. Markdown is supported.</FieldDescription>
+            <FieldDescription>
+              Optional. Markdown is supported.
+            </FieldDescription>
             <FieldError errors={[errors.body]} />
           </Field>
           <Controller

@@ -11,7 +11,10 @@ const Footer = () => {
     <footer className="text-muted-foreground flex items-center justify-between border-t py-4 text-sm">
       <p>{site.description}</p>
       <div className="flex items-center gap-4">
-        <Link href="/status" className="hover:text-foreground transition-colors">
+        <Link
+          href="/status"
+          className="hover:text-foreground transition-colors"
+        >
           Status
         </Link>
         <a

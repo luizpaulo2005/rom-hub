@@ -24,9 +24,4 @@ const activeNotice = (now: Date) => ({
 // regra 8: só estes viram banner em todas as páginas
 const bannerSeverities: NoticeSeverity[] = ['warning', 'critical']
 
-export {
-  activeNotice,
-  bannerSeverities,
-  noticeState,
-  type NoticeState,
-}
+export { activeNotice, bannerSeverities, noticeState, type NoticeState }

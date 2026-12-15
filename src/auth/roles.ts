@@ -1,5 +1,3 @@
-import { adminAc } from 'better-auth/plugins/admin/access'
-
 import { ac } from './access-control'
 
 const user = ac.newRole({
@@ -20,8 +18,10 @@ const maintainer = ac.newRole({
   bugReport: ['create'],
 })
 
+// só o que a UI usa: o adminAc inteiro liberaria impersonate, set-password,
+// delete etc. em /api/auth/admin/*
 const admin = ac.newRole({
-  ...adminAc.statements,
+  user: ['list', 'set-role'],
   catalog: ['submit', 'review', 'update'],
   project: ['create', 'update', 'delete'],
   deviceRequest: ['create', 'review'],

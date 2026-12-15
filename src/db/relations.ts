@@ -157,6 +157,22 @@ const relations = defineRelations(schema, (r) => ({
       optional: false,
     }),
   },
+  deviceRequests: {
+    submitter: r.one.user({
+      from: r.deviceRequests.userId,
+      to: r.user.id,
+      alias: 'deviceRequestSubmitter',
+    }),
+    reviewer: r.one.user({
+      from: r.deviceRequests.reviewedBy,
+      to: r.user.id,
+      alias: 'deviceRequestReviewer',
+    }),
+    device: r.one.devices({
+      from: r.deviceRequests.deviceId,
+      to: r.devices.id,
+    }),
+  },
   activities: {
     actor: r.one.user({
       from: r.activities.actorId,

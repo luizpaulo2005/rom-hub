@@ -4,7 +4,8 @@ const submitter = { columns: { name: true, username: true } } as const
 
 // itens pending de todos os usuários, do mais antigo para o mais novo
 const getQueue = async () => {
-  const [brands, devices, variants, roms] = await Promise.all([
+  const [brands, devices, variants, roms, requests, deviceOptions] =
+    await Promise.all([
     db.query.brands.findMany({
       where: { approvalStatus: 'pending' },
       orderBy: { createdAt: 'asc' },
@@ -39,9 +40,20 @@ const getQueue = async () => {
       orderBy: { createdAt: 'asc' },
       with: { submitter },
     }),
+    db.query.deviceRequests.findMany({
+      where: { status: 'pending' },
+      orderBy: { createdAt: 'asc' },
+      with: { submitter },
+    }),
+    // devices que podem ser ligados a um pedido aceito
+    db.query.devices.findMany({
+      where: { approvalStatus: 'approved' },
+      orderBy: { marketName: 'asc' },
+      columns: { id: true, marketName: true, codename: true },
+    }),
   ])
 
-  return { brands, devices, variants, roms }
+  return { brands, devices, variants, roms, requests, deviceOptions }
 }
 
 type Queue = Awaited<ReturnType<typeof getQueue>>
@@ -49,12 +61,16 @@ type QueueBrand = Queue['brands'][number]
 type QueueDevice = Queue['devices'][number]
 type QueueVariant = Queue['variants'][number]
 type QueueRom = Queue['roms'][number]
+type QueueRequest = Queue['requests'][number]
+type DeviceOption = Queue['deviceOptions'][number]
 
 export {
+  type DeviceOption,
   getQueue,
   type Queue,
   type QueueBrand,
   type QueueDevice,
+  type QueueRequest,
   type QueueRom,
   type QueueVariant,
 }

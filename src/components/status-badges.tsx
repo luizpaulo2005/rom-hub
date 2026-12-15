@@ -2,11 +2,13 @@ import { Badge } from '@/components/ui/badge'
 import type {
   BugSeverity,
   CheckStatus,
+  DeviceRequestStatus,
   ProjectStatus,
   RomStatus,
 } from '@/db/schema'
 import {
   checkStatusLabels,
+  deviceRequestStatusLabels,
   projectStatusLabels,
   romStatusLabels,
   severityLabels,
@@ -60,4 +62,26 @@ const RomStatusBadge = ({ status }: { status: RomStatus }) => (
   <Badge variant={romStatusVariants[status]}>{romStatusLabels[status]}</Badge>
 )
 
-export { CheckStatusBadge, ProjectStatusBadge, RomStatusBadge, SeverityBadge }
+const deviceRequestStatusVariants: Record<DeviceRequestStatus, BadgeVariant> = {
+  pending: 'outline',
+  accepted: 'default',
+  rejected: 'destructive',
+}
+
+const DeviceRequestStatusBadge = ({
+  status,
+}: {
+  status: DeviceRequestStatus
+}) => (
+  <Badge variant={deviceRequestStatusVariants[status]}>
+    {deviceRequestStatusLabels[status]}
+  </Badge>
+)
+
+export {
+  CheckStatusBadge,
+  DeviceRequestStatusBadge,
+  ProjectStatusBadge,
+  RomStatusBadge,
+  SeverityBadge,
+}

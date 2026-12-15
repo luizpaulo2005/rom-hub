@@ -7,6 +7,7 @@ export {
 export * from './auth'
 export * from './brands'
 export * from './bugs'
+export * from './device-requests'
 export * from './devices'
 export * from './projects'
 export * from './releases'

@@ -112,6 +112,7 @@ type VariantFormInput = z.input<typeof standaloneVariantFormSchema>
 type VariantFormData = z.output<typeof standaloneVariantFormSchema>
 
 export {
+  codenamePattern,
   type DeviceFormData,
   type DeviceFormInput,
   deviceFormSchema,

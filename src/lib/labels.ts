@@ -1,6 +1,7 @@
 import type {
   BugSeverity,
   CheckStatus,
+  DeviceRequestStatus,
   ProjectStatus,
   ProjectVisibility,
   ReleaseChannel,
@@ -50,9 +51,16 @@ const severityLabels: Record<BugSeverity, string> = {
   high: 'High',
 }
 
+const deviceRequestStatusLabels: Record<DeviceRequestStatus, string> = {
+  pending: 'Pending',
+  accepted: 'Accepted',
+  rejected: 'Rejected',
+}
+
 export {
   channelLabels,
   checkStatusLabels,
+  deviceRequestStatusLabels,
   projectStatusLabels,
   releaseStatusLabels,
   romStatusLabels,

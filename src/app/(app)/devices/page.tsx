@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { Suspense } from 'react'
 
 import { DeviceCard } from '@/components/device-card'
 import { EmptyState } from '@/components/empty-state'
 import { PageHeader } from '@/components/page-header'
 import { PageLoader } from '@/components/page-loader'
+import { buttonVariants } from '@/components/ui/button'
 
 import { getDevices } from './_lib/queries'
 
@@ -40,6 +42,15 @@ const Page = () => {
       <PageHeader
         title="Devices"
         description="Supported devices have an active or beta public project."
+        aside={
+          // sem login, o proxy manda para o /sign-in
+          <Link
+            href="/dashboard/requests"
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+          >
+            Request a device
+          </Link>
+        }
       />
       <Suspense fallback={<PageLoader />}>
         <DeviceList />

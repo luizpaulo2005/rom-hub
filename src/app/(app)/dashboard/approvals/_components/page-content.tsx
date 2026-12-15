@@ -11,6 +11,7 @@ import type {
   Queue,
   QueueBrand,
   QueueDevice,
+  QueueRequest,
   QueueRom,
   QueueVariant,
 } from '../_lib/queries'
@@ -21,6 +22,7 @@ import {
   VariantsTable,
 } from './item-details'
 import { QueueTable } from './queue-table'
+import { RequestReviewDialog } from './request-review-dialog'
 import { ReviewDialog } from './review-dialog'
 
 const mono = (value: string) => <span className="font-mono">{value}</span>
@@ -74,6 +76,14 @@ const romColumns: DataTableColumn<QueueRom>[] = [
   { header: 'Slug', cell: ({ slug }) => mono(slug) },
 ]
 
+const requestColumns: DataTableColumn<QueueRequest>[] = [
+  { header: 'Device', cell: ({ model }) => model, className: 'font-medium' },
+  {
+    header: 'Codename',
+    cell: ({ codename }) => (codename ? mono(codename) : '—'),
+  },
+]
+
 // device só é aprovado depois da brand; o servidor confere de novo
 const brandBlockedReason = ({ name, approvalStatus }: QueueDevice['brand']) => {
   if (approvalStatus === 'pending') {
@@ -87,11 +97,19 @@ const brandBlockedReason = ({ name, approvalStatus }: QueueDevice['brand']) => {
   return null
 }
 
-const PageContent = ({ brands, devices, variants, roms }: Queue) => {
+const PageContent = ({
+  brands,
+  devices,
+  variants,
+  roms,
+  requests,
+  deviceOptions,
+}: Queue) => {
   const brandDialog = useDialog<QueueBrand>()
   const deviceDialog = useDialog<QueueDevice>()
   const variantDialog = useDialog<QueueVariant>()
   const romDialog = useDialog<QueueRom>()
+  const requestDialog = useDialog<QueueRequest>()
 
   const brand = brandDialog.item
   const device = deviceDialog.item
@@ -103,6 +121,7 @@ const PageContent = ({ brands, devices, variants, roms }: Queue) => {
     { value: 'devices', label: 'Devices', count: devices.length },
     { value: 'variants', label: 'Variants', count: variants.length },
     { value: 'roms', label: 'ROMs', count: roms.length },
+    { value: 'requests', label: 'Requests', count: requests.length },
   ]
 
   return (
@@ -150,7 +169,21 @@ const PageContent = ({ brands, devices, variants, roms }: Queue) => {
             onReview={romDialog.openWith}
           />
         </TabsContent>
+        <TabsContent value="requests">
+          <QueueTable
+            rows={requests}
+            columns={requestColumns}
+            emptyMessage="No device requests waiting for review."
+            onReview={requestDialog.openWith}
+          />
+        </TabsContent>
       </Tabs>
+      <RequestReviewDialog
+        open={requestDialog.open}
+        onOpenChange={requestDialog.onOpenChange}
+        request={requestDialog.item}
+        deviceOptions={deviceOptions}
+      />
       <ReviewDialog
         open={brandDialog.open}
         onOpenChange={brandDialog.onOpenChange}

@@ -25,7 +25,8 @@ const Page = () => {
       <div className="mb-6 flex flex-col gap-1">
         <h1 className="text-3xl font-semibold tracking-tight">Approvals</h1>
         <p className="text-muted-foreground text-sm">
-          Catalog submissions waiting for review, oldest first.
+          Catalog submissions and device requests waiting for review, oldest
+          first.
         </p>
       </div>
       <Suspense

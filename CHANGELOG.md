@@ -1,5 +1,11 @@
 # rom-hub
 
+## 0.17.0
+
+### Minor Changes
+
+- 6dc8db2: Add the Users page: admins see every account and change its role between user, maintainer and admin, except their own
+
 ## 0.16.1
 
 ### Patch Changes

@@ -6,6 +6,7 @@ export {
 } from './approval'
 export * from './auth'
 export * from './brands'
+export * from './bug-reports'
 export * from './bugs'
 export * from './comments'
 export * from './device-requests'

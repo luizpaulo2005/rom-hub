@@ -41,6 +41,7 @@ const getThread = async (projectId: string, releaseId: string | null) => {
     },
     with: {
       author: { columns: { name: true, username: true } },
+      trackedBug: { columns: { id: true } },
     },
   })
 
@@ -50,6 +51,27 @@ const getThread = async (projectId: string, releaseId: string | null) => {
   }
 }
 
-type CommentThread = Awaited<ReturnType<typeof getThread>>['threads'][number]
+// "Track as bug" (só o dono, na thread da release): o project com as
+// releases, no formato das opções do BugForm
+const getTrackOptions = (projectId: string) =>
+  db.query.projects.findMany({
+    where: { id: projectId },
+    columns: { id: true, name: true },
+    with: {
+      releases: {
+        columns: { id: true, versionTag: true },
+        orderBy: { buildDate: 'desc', createdAt: 'desc' },
+      },
+    },
+  })
 
-export { buildThreads, type CommentThread, getThread }
+type CommentThread = Awaited<ReturnType<typeof getThread>>['threads'][number]
+type TrackOptions = Awaited<ReturnType<typeof getTrackOptions>>
+
+export {
+  buildThreads,
+  type CommentThread,
+  getThread,
+  getTrackOptions,
+  type TrackOptions,
+}

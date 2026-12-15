@@ -6,6 +6,7 @@ const statement = {
   project: ['create', 'update', 'delete'],
   deviceRequest: ['create', 'review'],
   comment: ['create', 'moderate'],
+  bugReport: ['create'],
   notice: ['create', 'update', 'delete'],
 } as const
 

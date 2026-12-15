@@ -1,7 +1,7 @@
 import { getSession, hasPermission } from '@/auth/permission'
 import { Section } from '@/components/section'
 
-import { getThread } from '../_lib/comments'
+import { getThread, getTrackOptions } from '../_lib/comments'
 import { CommentThreads, type Viewer } from './comment-threads'
 
 type DiscussionProps = {
@@ -24,12 +24,19 @@ const Discussion = async ({
     getSession(),
   ])
 
+  const isOwner = session?.user.id === ownerId
+
   const viewer: Viewer = session && {
     id: session.user.id,
+    isOwner,
     canModerate:
-      session.user.id === ownerId ||
+      isOwner ||
       (await hasPermission(session.user.role, { comment: ['moderate'] })),
   }
+
+  // "Track as bug" só na thread de uma release, para o dono do project
+  const trackOptions =
+    isOwner && releaseId ? await getTrackOptions(projectId) : null
 
   const count = total === 1 ? '1 comment' : `${total} comments`
 
@@ -42,6 +49,7 @@ const Discussion = async ({
           ownerId={ownerId}
           projectId={projectId}
           releaseId={releaseId}
+          trackOptions={trackOptions}
         />
       </Section>
     </div>

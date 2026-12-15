@@ -5,6 +5,7 @@ import { ac } from './access-control'
 const user = ac.newRole({
   deviceRequest: ['create'],
   comment: ['create'],
+  bugReport: ['create'],
 })
 
 // project update/delete do maintainer vale só para os próprios projects:
@@ -16,6 +17,7 @@ const maintainer = ac.newRole({
   project: ['create', 'update', 'delete'],
   deviceRequest: ['create'],
   comment: ['create'],
+  bugReport: ['create'],
 })
 
 const admin = ac.newRole({
@@ -24,6 +26,7 @@ const admin = ac.newRole({
   project: ['create', 'update', 'delete'],
   deviceRequest: ['create', 'review'],
   comment: ['create', 'moderate'],
+  bugReport: ['create'],
   notice: ['create', 'update', 'delete'],
 })
 

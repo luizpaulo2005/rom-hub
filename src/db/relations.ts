@@ -204,6 +204,32 @@ const relations = defineRelations(schema, (r) => ({
       from: r.comments.releaseId,
       to: r.releases.id,
     }),
+    trackedBug: r.one.bugs({
+      from: r.comments.id,
+      to: r.bugs.sourceCommentId,
+      alias: 'bugSourceComment',
+    }),
+  },
+  bugReports: {
+    reporter: r.one.user({
+      from: r.bugReports.reporterId,
+      to: r.user.id,
+      alias: 'bugReportReporter',
+    }),
+    release: r.one.releases({
+      from: r.bugReports.releaseId,
+      to: r.releases.id,
+      optional: false,
+    }),
+    variant: r.one.deviceVariants({
+      from: r.bugReports.variantId,
+      to: r.deviceVariants.id,
+    }),
+    bug: r.one.bugs({
+      from: r.bugReports.bugId,
+      to: r.bugs.id,
+      alias: 'bugReportBug',
+    }),
   },
   bugs: {
     project: r.one.projects({
@@ -220,6 +246,16 @@ const relations = defineRelations(schema, (r) => ({
       from: r.bugs.fixedInId,
       to: r.releases.id,
       alias: 'bugFixedIn',
+    }),
+    sourceComment: r.one.comments({
+      from: r.bugs.sourceCommentId,
+      to: r.comments.id,
+      alias: 'bugSourceComment',
+    }),
+    reports: r.many.bugReports({
+      from: r.bugs.id,
+      to: r.bugReports.bugId,
+      alias: 'bugReportBug',
     }),
   },
 }))

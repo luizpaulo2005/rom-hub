@@ -1,10 +1,12 @@
 'use client'
 
-import { Pencil, Reply, Trash2 } from 'lucide-react'
+import { Bug, Pencil, Reply, Trash2 } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
 
+import { trackCommentAsBug } from '@/actions/bugs'
 import { createComment, deleteComment, updateComment } from '@/actions/comments'
+import { BugDialog } from '@/app/(app)/dashboard/bugs/_components/bug-dialog'
 import { ConfirmDeleteDialog } from '@/components/confirm-delete-dialog'
 import { EmptyState } from '@/components/empty-state'
 import { MarkdownContent } from '@/components/markdown'
@@ -14,13 +16,21 @@ import { useDialog } from '@/hooks/use-dialog'
 import { formatDateTime, formatRelative } from '@/lib/date'
 import { submitterLabel } from '@/lib/submitter-label'
 
-import type { CommentThread } from '../_lib/comments'
+import type { CommentThread, TrackOptions } from '../_lib/comments'
 import { CommentForm } from './comment-form'
 
 type CommentItem = CommentThread['replies'][number]
 
 // quem está vendo: canModerate = dono do project ou comment:moderate
-type Viewer = { id: string; canModerate: boolean } | null
+type Viewer = { id: string; isOwner: boolean; canModerate: boolean } | null
+
+// título sugerido do bug: a primeira linha do comentário, sem a marcação de
+// título, citação ou lista do markdown
+const suggestedTitle = (body: string) =>
+  (body.split('\n').find((line) => line.trim()) ?? '')
+    .replace(/^[\s#>*-]+/, '')
+    .trim()
+    .slice(0, 150)
 
 type CommentViewProps = {
   comment: CommentItem
@@ -32,6 +42,8 @@ type CommentViewProps = {
   onDelete: () => void
   // só nos comentários raiz
   onReply?: () => void
+  // só para o dono, na thread da release, em comentário ainda não rastreado
+  onTrack?: () => void
 }
 
 const CommentView = ({
@@ -43,8 +55,18 @@ const CommentView = ({
   onEditDone,
   onDelete,
   onReply,
+  onTrack,
 }: CommentViewProps) => {
-  const { id, author, authorId, body, editedAt, deletedAt, createdAt } = comment
+  const {
+    id,
+    author,
+    authorId,
+    body,
+    editedAt,
+    deletedAt,
+    createdAt,
+    trackedBug,
+  } = comment
 
   if (deletedAt) {
     return (
@@ -77,6 +99,12 @@ const CommentView = ({
           >
             · edited
           </span>
+        )}
+        {trackedBug && (
+          <Badge variant="secondary">
+            <Bug />
+            Tracked as bug
+          </Badge>
         )}
       </header>
       {editing ? (
@@ -113,6 +141,12 @@ const CommentView = ({
               Delete
             </Button>
           )}
+          {onTrack && (
+            <Button variant="ghost" size="xs" onClick={onTrack}>
+              <Bug />
+              Track as bug
+            </Button>
+          )}
         </div>
       )}
     </article>
@@ -125,6 +159,8 @@ type CommentThreadsProps = {
   ownerId: string
   projectId: string
   releaseId: string | null
+  // project e releases para o "Track as bug"; null quando não se aplica
+  trackOptions: TrackOptions | null
 }
 
 const CommentThreads = ({
@@ -133,11 +169,14 @@ const CommentThreads = ({
   ownerId,
   projectId,
   releaseId,
+  trackOptions,
 }: CommentThreadsProps) => {
   // um formulário inline por vez: resposta a uma raiz ou edição de um comentário
   const [replyingTo, setReplyingTo] = useState<string | null>(null)
   const [editing, setEditing] = useState<string | null>(null)
   const deleteDialog = useDialog<string>()
+  const trackDialog = useDialog<CommentItem>()
+  const toTrack = trackDialog.item
 
   const viewProps = (comment: CommentItem) => ({
     comment,
@@ -150,6 +189,10 @@ const CommentThreads = ({
     },
     onEditDone: () => setEditing(null),
     onDelete: () => deleteDialog.openWith(comment.id),
+    onTrack:
+      trackOptions && !comment.trackedBug
+        ? () => trackDialog.openWith(comment)
+        : undefined,
   })
 
   return (
@@ -237,6 +280,26 @@ const CommentThreads = ({
         successMessage="Comment deleted."
         onConfirm={() => deleteComment(deleteDialog.item ?? '')}
       />
+      {trackOptions && releaseId && (
+        <BugDialog
+          open={trackDialog.open}
+          onOpenChange={trackDialog.onOpenChange}
+          projectOptions={trackOptions}
+          title="Track as bug"
+          description={`From a comment by ${submitterLabel(toTrack?.author ?? null)}. It will show as the reporter of the bug.`}
+          source={{
+            initial: {
+              projectId,
+              title: suggestedTitle(toTrack?.body ?? ''),
+              description: toTrack?.body ?? '',
+              foundInId: releaseId,
+            },
+            action: (data) => trackCommentAsBug(toTrack?.id ?? '', data),
+            submitLabel: 'Add bug',
+            successMessage: 'Comment tracked as a bug.',
+          }}
+        />
+      )}
     </div>
   )
 }

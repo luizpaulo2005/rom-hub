@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 
+import { getSession } from '@/auth/permission'
 import { DataTable, type DataTableColumn } from '@/components/data-table'
 import { EmptyState } from '@/components/empty-state'
 import { MarkdownContent } from '@/components/markdown'
@@ -17,9 +18,14 @@ import { bugsInRelease } from '@/lib/release-bugs'
 
 import { DiscontinuedNotice } from '../../_components/discontinued-notice'
 import { Discussion } from '../../_components/discussion'
-import { getRelease, type ReleaseDetails } from '../../_lib/queries'
+import {
+  getOwnerReleases,
+  getRelease,
+  type ReleaseDetails,
+} from '../../_lib/queries'
 import { BugList } from './_components/release-bugs'
 import { ReleaseFiles } from './_components/release-files'
+import { ReportBug } from './_components/report-bug'
 
 type Check = ReleaseDetails['checks'][number] & { id: string }
 
@@ -63,6 +69,13 @@ const ReleaseView = async ({ params }: ReleaseParams) => {
 
   const { project } = release
   const bugs = bugsInRelease(release, project.bugs)
+
+  // o dono marca bugs abertos como corrigidos direto daqui
+  const session = await getSession()
+  const ownerReleases =
+    session?.user.id === project.ownerId
+      ? await getOwnerReleases(project.id)
+      : null
 
   // o DataTable usa id como key; o item é único dentro da release
   const checks = release.checks.map((check) => ({ ...check, id: check.item }))
@@ -150,11 +163,19 @@ const ReleaseView = async ({ params }: ReleaseParams) => {
         <Section
           title="Known bugs"
           description="Found in this release or before, not fixed yet."
+          action={
+            <ReportBug releaseId={release.id} variants={release.variants} />
+          }
         >
           <BugList
             bugs={bugs.open}
             emptyMessage="No known bugs in this release."
             showFixedIn
+            fix={
+              ownerReleases
+                ? { releases: ownerReleases, currentReleaseId: release.id }
+                : undefined
+            }
           />
         </Section>
         {bugs.fixed.length > 0 && (

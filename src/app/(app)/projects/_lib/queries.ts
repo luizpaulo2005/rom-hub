@@ -1,6 +1,7 @@
 import { cache } from 'react'
 
 import { db } from '@/db'
+import { bugOriginWith } from '@/lib/bug-origin'
 import { publicProject, publicRelease } from '@/lib/public'
 
 // só o que é público do dono: nunca e-mail
@@ -94,12 +95,13 @@ const getRelease = cache((slug: string, versionTag: string) =>
                   createdAt: true,
                 },
               },
+              ...bugOriginWith,
             },
           },
         },
       },
       variants: {
-        columns: { model: true, region: true },
+        columns: { id: true, model: true, region: true },
         orderBy: { model: 'asc' },
       },
       files: { orderBy: { id: 'asc' } },
@@ -111,13 +113,31 @@ const getRelease = cache((slug: string, versionTag: string) =>
   }),
 )
 
+// todas as releases do project, drafts inclusive: só para o dono, no
+// "Mark as fixed" da página da release
+const getOwnerReleases = (projectId: string) =>
+  db.query.releases.findMany({
+    where: { projectId },
+    columns: {
+      id: true,
+      versionTag: true,
+      status: true,
+      buildDate: true,
+      createdAt: true,
+    },
+    orderBy: { buildDate: 'desc', createdAt: 'desc' },
+  })
+
 type ProjectDetails = NonNullable<Awaited<ReturnType<typeof getProject>>>
 type ReleaseDetails = NonNullable<Awaited<ReturnType<typeof getRelease>>>
+type OwnerRelease = Awaited<ReturnType<typeof getOwnerReleases>>[number]
 
 export {
+  getOwnerReleases,
   getProject,
   getProjects,
   getRelease,
+  type OwnerRelease,
   type ProjectDetails,
   type ReleaseDetails,
 }

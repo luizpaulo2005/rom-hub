@@ -1,4 +1,5 @@
 import type {
+  BugReportStatus,
   BugSeverity,
   CheckStatus,
   DeviceRequestStatus,
@@ -57,7 +58,15 @@ const deviceRequestStatusLabels: Record<DeviceRequestStatus, string> = {
   rejected: 'Rejected',
 }
 
+const bugReportStatusLabels: Record<BugReportStatus, string> = {
+  pending: 'Pending',
+  accepted: 'Accepted',
+  rejected: 'Rejected',
+  duplicate: 'Duplicate',
+}
+
 export {
+  bugReportStatusLabels,
   channelLabels,
   checkStatusLabels,
   deviceRequestStatusLabels,

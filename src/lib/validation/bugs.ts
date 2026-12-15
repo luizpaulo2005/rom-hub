@@ -34,7 +34,19 @@ const bugFormSchema = createInsertSchema(bugs, {
     error: 'A bug cannot be fixed in the release where it was found',
   })
 
+// "Mark as fixed" na página pública: só a release da correção
+const markFixedFormSchema = z.object({
+  fixedInId: z.uuid({ error: 'Select the release with the fix' }),
+})
+
 type BugFormInput = z.input<typeof bugFormSchema>
 type BugFormData = z.output<typeof bugFormSchema>
+type MarkFixedFormInput = z.input<typeof markFixedFormSchema>
 
-export { type BugFormData, type BugFormInput, bugFormSchema }
+export {
+  type BugFormData,
+  type BugFormInput,
+  bugFormSchema,
+  type MarkFixedFormInput,
+  markFixedFormSchema,
+}

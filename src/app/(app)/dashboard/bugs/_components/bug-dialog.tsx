@@ -34,6 +34,7 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { bugSeverities } from '@/db/schema'
 import { useActionMutation } from '@/hooks/use-action-mutation'
+import type { ActionResult } from '@/lib/action-result'
 import { severityLabels } from '@/lib/labels'
 import { type BugFormInput, bugFormSchema } from '@/lib/validation/bugs'
 
@@ -45,10 +46,11 @@ const severityItems = bugSeverities.map((value) => ({
 }))
 
 // o banco guarda null, os selects trabalham com ''. Com um único project, ele
-// já vem escolhido
+// já vem escolhido; initial preenche o bug novo (report aceito, comentário)
 const toFormValues = (
   bug: BugRow | undefined,
   projectOptions: ProjectOption[],
+  initial?: Partial<BugFormInput>,
 ): BugFormInput => ({
   projectId:
     bug?.projectId ?? (projectOptions.length === 1 ? projectOptions[0].id : ''),
@@ -57,15 +59,34 @@ const toFormValues = (
   severity: bug?.severity ?? 'medium',
   foundInId: bug?.foundInId ?? '',
   fixedInId: bug?.fixedInId ?? '',
+  ...initial,
 })
+
+// bug novo vindo de outro lugar (report aceito, "Track as bug"): valores
+// iniciais e a action que grava, no lugar do saveBug
+type BugSource = {
+  initial: Partial<BugFormInput>
+  action: (data: BugFormInput) => Promise<ActionResult>
+  submitLabel: string
+  successMessage: string
+}
 
 type BugFormProps = {
   bug?: BugRow
   projectOptions: ProjectOption[]
+  source?: BugSource
   onDone: () => void
+  // no lugar do Cancel, quando o form é um passo de outro dialog
+  onBack?: () => void
 }
 
-const BugForm = ({ bug, projectOptions, onDone }: BugFormProps) => {
+const BugForm = ({
+  bug,
+  projectOptions,
+  source,
+  onDone,
+  onBack,
+}: BugFormProps) => {
   const {
     control,
     formState: { errors },
@@ -75,7 +96,7 @@ const BugForm = ({ bug, projectOptions, onDone }: BugFormProps) => {
     setValue,
   } = useForm<BugFormInput>({
     resolver: zodResolver(bugFormSchema, undefined, { raw: true }),
-    defaultValues: toFormValues(bug, projectOptions),
+    defaultValues: toFormValues(bug, projectOptions, source?.initial),
   })
 
   const projectId = useWatch({ control, name: 'projectId' })
@@ -105,8 +126,9 @@ const BugForm = ({ bug, projectOptions, onDone }: BugFormProps) => {
       : undefined
 
   const { mutate, isPending } = useActionMutation({
-    action: (data: BugFormInput) => saveBug(data, bug?.id),
-    successMessage: bug ? 'Bug updated.' : 'Bug added.',
+    action: source?.action ?? ((data: BugFormInput) => saveBug(data, bug?.id)),
+    successMessage:
+      source?.successMessage ?? (bug ? 'Bug updated.' : 'Bug added.'),
     setError,
     onSuccess: onDone,
   })
@@ -285,12 +307,25 @@ const BugForm = ({ bug, projectOptions, onDone }: BugFormProps) => {
         </FieldGroup>
       </DialogBody>
       <DialogFooter>
-        <DialogClose render={<Button variant="outline" disabled={isPending} />}>
-          Cancel
-        </DialogClose>
+        {onBack ? (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isPending}
+            onClick={onBack}
+          >
+            Back
+          </Button>
+        ) : (
+          <DialogClose
+            render={<Button variant="outline" disabled={isPending} />}
+          >
+            Cancel
+          </DialogClose>
+        )}
         <Button type="submit" disabled={isPending}>
           {isPending && <Loader2 className="animate-spin" />}
-          {bug ? 'Save changes' : 'Add bug'}
+          {source?.submitLabel ?? (bug ? 'Save changes' : 'Add bug')}
         </Button>
       </DialogFooter>
     </form>
@@ -302,6 +337,9 @@ type BugDialogProps = {
   onOpenChange: (open: boolean) => void
   bug?: BugRow
   projectOptions: ProjectOption[]
+  source?: BugSource
+  title?: string
+  description?: string
 }
 
 const BugDialog = ({
@@ -309,19 +347,24 @@ const BugDialog = ({
   onOpenChange,
   bug,
   projectOptions,
+  source,
+  title,
+  description,
 }: BugDialogProps) => {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{bug ? 'Edit bug' : 'New bug'}</DialogTitle>
+          <DialogTitle>{title ?? (bug ? 'Edit bug' : 'New bug')}</DialogTitle>
           <DialogDescription>
-            A known issue of one of your projects, shown on its releases.
+            {description ??
+              'A known issue of one of your projects, shown on its releases.'}
           </DialogDescription>
         </DialogHeader>
         <BugForm
           bug={bug}
           projectOptions={projectOptions}
+          source={source}
           onDone={() => onOpenChange(false)}
         />
       </DialogContent>
@@ -329,4 +372,4 @@ const BugDialog = ({
   )
 }
 
-export { BugDialog }
+export { BugDialog, BugForm, type BugSource }

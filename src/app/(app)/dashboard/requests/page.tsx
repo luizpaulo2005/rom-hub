@@ -18,7 +18,7 @@ const Requests = async () => {
 
   if (!userId) notFound()
 
-  return <PageContent requests={await getRequests(userId)} />
+  return <PageContent {...await getRequests(userId)} />
 }
 
 const Page = () => {
@@ -27,7 +27,7 @@ const Page = () => {
       <div className="mb-6 flex flex-col gap-1">
         <h1 className="text-3xl font-semibold tracking-tight">My requests</h1>
         <p className="text-muted-foreground text-sm">
-          Devices you asked to be added to the catalog.
+          Devices you asked to be added to the catalog and bugs you reported.
         </p>
       </div>
       <Suspense

@@ -1,5 +1,17 @@
 # rom-hub
 
+## 0.8.0
+
+### Minor Changes
+
+- 74b5efb: Record feed activities when projects and releases are first published and when public projects change status
+
+### Patch Changes
+
+- 1e175f9: Add react-markdown and remark-gfm to render changelogs and descriptions
+- 3b5c626: Keep releases in the project where they were created, so their checks and bugs stay consistent
+- 28aba80: Rename route groups to (app) and (auth), so public pages share the app layout
+
 ## 0.7.0
 
 ### Minor Changes

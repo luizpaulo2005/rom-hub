@@ -1,5 +1,11 @@
 # rom-hub
 
+## 0.9.0
+
+### Minor Changes
+
+- bfad92a: Add public Brands, Devices and ROMs pages with device specs, variants, supported status and public projects
+
 ## 0.8.0
 
 ### Minor Changes

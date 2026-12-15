@@ -1,5 +1,11 @@
 # rom-hub
 
+## 0.10.0
+
+### Minor Changes
+
+- acca76a: Add public project and release pages with changelog, downloads, supported variants, checks and the bugs open or fixed in each release, plus a sitemap of all public pages
+
 ## 0.9.0
 
 ### Minor Changes

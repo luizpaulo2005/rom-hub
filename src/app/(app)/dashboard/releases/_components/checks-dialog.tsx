@@ -104,8 +104,7 @@ const ChecksForm = ({ release, onDone }: ChecksFormProps) => {
                         items={statusItems}
                         value={statusField.value}
                         onValueChange={(value) =>
-                          value && statusField.onChange(value)
-                        }
+                          value && statusField.onChange(value)}
                         disabled={isPending}
                       >
                         <SelectTrigger
@@ -206,8 +205,8 @@ const ChecksDialog = ({ open, onOpenChange, release }: ChecksDialogProps) => {
             )}
           </DialogTitle>
           <DialogDescription>
-            What works in this build. New releases start with these items,
-            all untested.
+            What works in this build. New releases start with these items, all
+            untested.
           </DialogDescription>
         </DialogHeader>
         {release && (

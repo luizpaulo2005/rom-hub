@@ -132,7 +132,9 @@ const acceptDeviceRequest = async (
   id: string,
   input: AcceptRequestFormInput,
 ): Promise<ActionResult> => {
-  const reviewerId = await getUserIdWithPermission({ deviceRequest: ['review'] })
+  const reviewerId = await getUserIdWithPermission({
+    deviceRequest: ['review'],
+  })
 
   if (!reviewerId) return notAllowed
 
@@ -168,7 +170,9 @@ const rejectDeviceRequest = async (
   id: string,
   input: RejectRequestFormInput,
 ): Promise<ActionResult> => {
-  const reviewerId = await getUserIdWithPermission({ deviceRequest: ['review'] })
+  const reviewerId = await getUserIdWithPermission({
+    deviceRequest: ['review'],
+  })
 
   if (!reviewerId) return notAllowed
 

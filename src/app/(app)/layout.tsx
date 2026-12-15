@@ -2,9 +2,7 @@ import { Footer } from '@/components/footer'
 import { Header } from '@/components/header'
 import { QueryProvider } from '@/providers/query'
 
-const AppLayout = ({
-  children,
-}: Readonly<{ children: React.ReactNode }>) => {
+const AppLayout = ({ children }: Readonly<{ children: React.ReactNode }>) => {
   return (
     <main className="mx-auto max-w-7xl overflow-x-hidden">
       <QueryProvider>

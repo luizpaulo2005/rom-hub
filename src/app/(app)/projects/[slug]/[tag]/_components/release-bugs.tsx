@@ -42,9 +42,7 @@ const BugList = ({ bugs, emptyMessage, showFixedIn }: BugListProps) => {
               {description ? (
                 <MarkdownContent>{description}</MarkdownContent>
               ) : (
-                <p className="text-muted-foreground text-sm">
-                  No description.
-                </p>
+                <p className="text-muted-foreground text-sm">No description.</p>
               )}
             </div>
           </details>

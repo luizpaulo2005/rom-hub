@@ -17,7 +17,9 @@ const generateMetadata = async ({
   return { title: brand?.name ?? 'Brand not found' }
 }
 
-const BrandDetails = async ({ params }: Pick<PageProps<'/brands/[slug]'>, 'params'>) => {
+const BrandDetails = async ({
+  params,
+}: Pick<PageProps<'/brands/[slug]'>, 'params'>) => {
   const brand = await getBrand((await params).slug)
 
   if (!brand) notFound()

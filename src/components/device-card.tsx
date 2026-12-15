@@ -26,9 +26,7 @@ const DeviceCard = ({
       {supported && <Badge variant="secondary">Supported</Badge>}
     </div>
     <span className="font-medium">
-      {brandName && (
-        <span className="text-muted-foreground">{brandName} </span>
-      )}
+      {brandName && <span className="text-muted-foreground">{brandName} </span>}
       {marketName}
     </span>
     <span className="text-muted-foreground font-mono text-sm">{codename}</span>

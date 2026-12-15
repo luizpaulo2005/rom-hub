@@ -94,9 +94,9 @@ const saveRelease = async (
 
   const current = id
     ? await db.query.releases.findFirst({
-        where: { id, project: { ownerId: userId } },
-        columns: { projectId: true, publishedAt: true },
-      })
+      where: { id, project: { ownerId: userId } },
+      columns: { projectId: true, publishedAt: true },
+    })
     : undefined
 
   if (id && !current) return releaseNotFound

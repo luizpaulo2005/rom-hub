@@ -27,8 +27,8 @@ const Page = () => {
       <div className="mb-6 flex flex-col gap-1">
         <h1 className="text-3xl font-semibold tracking-tight">My bugs</h1>
         <p className="text-muted-foreground text-sm">
-          Known issues of your projects. A bug stays open until the release
-          that fixes it.
+          Known issues of your projects. A bug stays open until the release that
+          fixes it.
         </p>
       </div>
       <Suspense

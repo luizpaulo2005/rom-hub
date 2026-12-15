@@ -1,8 +1,15 @@
-import { index, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
+import {
+  index,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core'
 import { v7 as uuidv7 } from 'uuid'
 
 import { user } from './auth'
-import { type ProjectStatus, projects } from './projects'
+import { projects, type ProjectStatus } from './projects'
 import { releases } from './releases'
 
 const activityTypes = [
@@ -39,9 +46,4 @@ const activities = pgTable(
   ],
 )
 
-export {
-  activities,
-  type ActivityData,
-  type ActivityType,
-  activityTypes,
-}
+export { activities, type ActivityData, type ActivityType, activityTypes }

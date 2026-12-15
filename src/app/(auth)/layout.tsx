@@ -1,6 +1,4 @@
-const AuthLayout = ({
-  children,
-}: Readonly<{ children: React.ReactNode }>) => {
+const AuthLayout = ({ children }: Readonly<{ children: React.ReactNode }>) => {
   return (
     <main className="flex min-h-[calc(100vh-1rem)] items-center justify-center">
       {children}

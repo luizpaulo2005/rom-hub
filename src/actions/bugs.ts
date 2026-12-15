@@ -92,7 +92,9 @@ const saveBug = async (
     return {
       ok: false,
       error: 'The fix must come in a later release.',
-      fieldErrors: { fixedInId: 'Must be after the release where it was found' },
+      fieldErrors: {
+        fixedInId: 'Must be after the release where it was found',
+      },
     }
   }
 

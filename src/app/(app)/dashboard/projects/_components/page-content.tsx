@@ -5,24 +5,13 @@ import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { deleteProject } from '@/actions/projects'
 import { ConfirmDeleteDialog } from '@/components/confirm-delete-dialog'
 import { DataTable, type DataTableColumn } from '@/components/data-table'
-import { Badge } from '@/components/ui/badge'
+import { ProjectStatusBadge } from '@/components/status-badges'
 import { Button } from '@/components/ui/button'
-import type { ProjectStatus } from '@/db/schema'
 import { useDialog } from '@/hooks/use-dialog'
+import { visibilityLabels } from '@/lib/labels'
 
-import { statusLabels, visibilityLabels } from '../_lib/labels'
 import type { ProjectRow, Projects } from '../_lib/queries'
 import { ProjectDialog } from './project-dialog'
-
-const statusVariants: Record<
-  ProjectStatus,
-  'default' | 'secondary' | 'outline' | 'destructive'
-> = {
-  active: 'default',
-  beta: 'secondary',
-  paused: 'outline',
-  discontinued: 'destructive',
-}
 
 const PageContent = ({ projects, deviceOptions, romOptions }: Projects) => {
   const projectDialog = useDialog<ProjectRow>()
@@ -54,9 +43,7 @@ const PageContent = ({ projects, deviceOptions, romOptions }: Projects) => {
     { header: 'ROM', cell: ({ rom }) => rom.name },
     {
       header: 'Status',
-      cell: ({ status }) => (
-        <Badge variant={statusVariants[status]}>{statusLabels[status]}</Badge>
-      ),
+      cell: ({ status }) => <ProjectStatusBadge status={status} />,
     },
     {
       header: 'Visibility',

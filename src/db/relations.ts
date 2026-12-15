@@ -51,6 +51,10 @@ const relations = defineRelations(schema, (r) => ({
       from: r.devices.id,
       to: r.deviceVariants.deviceId,
     }),
+    projects: r.many.projects({
+      from: r.devices.id,
+      to: r.projects.deviceId,
+    }),
     submitter: r.one.user({
       from: r.devices.submittedBy,
       to: r.user.id,
@@ -80,6 +84,10 @@ const relations = defineRelations(schema, (r) => ({
     }),
   },
   roms: {
+    projects: r.many.projects({
+      from: r.roms.id,
+      to: r.projects.romId,
+    }),
     submitter: r.one.user({
       from: r.roms.submittedBy,
       to: r.user.id,

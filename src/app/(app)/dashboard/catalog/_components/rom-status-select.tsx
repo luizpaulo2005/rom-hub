@@ -10,16 +10,11 @@ import {
 } from '@/components/ui/select'
 import { type RomStatus, romStatuses } from '@/db/schema'
 import { useActionMutation } from '@/hooks/use-action-mutation'
-
-const statusLabels: Record<RomStatus, string> = {
-  active: 'Active',
-  paused: 'Paused',
-  discontinued: 'Discontinued',
-}
+import { romStatusLabels } from '@/lib/labels'
 
 const statusItems = romStatuses.map((value) => ({
   value,
-  label: statusLabels[value],
+  label: romStatusLabels[value],
 }))
 
 type RomStatusSelectProps = {

@@ -34,19 +34,19 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { projectStatuses, projectVisibilities } from '@/db/schema'
 import { useActionMutation } from '@/hooks/use-action-mutation'
+import { projectStatusLabels, visibilityLabels } from '@/lib/labels'
 import { slugify } from '@/lib/slug'
 import {
   type ProjectFormInput,
   projectFormSchema,
 } from '@/lib/validation/projects'
 
-import { statusLabels, visibilityLabels } from '../_lib/labels'
 import type { DeviceOption, ProjectRow, RomOption } from '../_lib/queries'
 import { ReposEditor } from './repos-editor'
 
 const statusItems = projectStatuses.map((value) => ({
   value,
-  label: statusLabels[value],
+  label: projectStatusLabels[value],
 }))
 
 const visibilityItems = projectVisibilities.map((value) => ({

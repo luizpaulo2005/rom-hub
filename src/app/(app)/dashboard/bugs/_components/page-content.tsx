@@ -6,23 +6,13 @@ import Link from 'next/link'
 import { deleteBug } from '@/actions/bugs'
 import { ConfirmDeleteDialog } from '@/components/confirm-delete-dialog'
 import { DataTable, type DataTableColumn } from '@/components/data-table'
+import { SeverityBadge } from '@/components/status-badges'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import type { BugSeverity } from '@/db/schema'
 import { useDialog } from '@/hooks/use-dialog'
 
-import { severityLabels } from '../_lib/labels'
 import type { BugRow, Bugs } from '../_lib/queries'
 import { BugDialog } from './bug-dialog'
-
-const severityVariants: Record<
-  BugSeverity,
-  'secondary' | 'outline' | 'destructive'
-> = {
-  low: 'outline',
-  medium: 'secondary',
-  high: 'destructive',
-}
 
 const PageContent = ({ bugs, projectOptions }: Bugs) => {
   const bugDialog = useDialog<BugRow>()
@@ -40,11 +30,7 @@ const PageContent = ({ bugs, projectOptions }: Bugs) => {
     },
     {
       header: 'Severity',
-      cell: ({ severity }) => (
-        <Badge variant={severityVariants[severity]}>
-          {severityLabels[severity]}
-        </Badge>
-      ),
+      cell: ({ severity }) => <SeverityBadge severity={severity} />,
     },
     {
       header: 'Found in',

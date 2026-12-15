@@ -35,12 +35,12 @@ import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 import { releaseChannels, releaseStatuses } from '@/db/schema'
 import { useActionMutation } from '@/hooks/use-action-mutation'
+import { channelLabels, releaseStatusLabels } from '@/lib/labels'
 import {
   type ReleaseFormInput,
   releaseFormSchema,
 } from '@/lib/validation/releases'
 
-import { channelLabels, statusLabels } from '../_lib/labels'
 import type { ProjectOption, ReleaseRow } from '../_lib/queries'
 import { FilesEditor } from './files-editor'
 import { VariantsPicker } from './variants-picker'
@@ -52,7 +52,7 @@ const channelItems = releaseChannels.map((value) => ({
 
 const statusItems = releaseStatuses.map((value) => ({
   value,
-  label: statusLabels[value],
+  label: releaseStatusLabels[value],
 }))
 
 // o banco guarda null, os inputs trabalham com ''. Com um único project, ele

@@ -34,9 +34,9 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { bugSeverities } from '@/db/schema'
 import { useActionMutation } from '@/hooks/use-action-mutation'
+import { severityLabels } from '@/lib/labels'
 import { type BugFormInput, bugFormSchema } from '@/lib/validation/bugs'
 
-import { severityLabels } from '../_lib/labels'
 import type { BugRow, ProjectOption } from '../_lib/queries'
 
 const severityItems = bugSeverities.map((value) => ({

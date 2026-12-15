@@ -17,4 +17,9 @@ const formatDateTime = (
   template = 'MMM D, YYYY HH:mm',
 ) => dayjs(date).tz(timeZone).format(template)
 
-export { dayjs, formatDate, formatDateTime }
+// data pura 'YYYY-MM-DD' (build date, security patch): sem fuso, senão pode
+// mostrar o dia anterior
+const formatDay = (day: string, template = 'MMM D, YYYY') =>
+  dayjs(day).format(template)
+
+export { dayjs, formatDate, formatDateTime, formatDay }

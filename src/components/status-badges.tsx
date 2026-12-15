@@ -1,6 +1,16 @@
 import { Badge } from '@/components/ui/badge'
-import type { ProjectStatus, RomStatus } from '@/db/schema'
-import { projectStatusLabels, romStatusLabels } from '@/lib/labels'
+import type {
+  BugSeverity,
+  CheckStatus,
+  ProjectStatus,
+  RomStatus,
+} from '@/db/schema'
+import {
+  checkStatusLabels,
+  projectStatusLabels,
+  romStatusLabels,
+  severityLabels,
+} from '@/lib/labels'
 
 type BadgeVariant = 'default' | 'secondary' | 'outline' | 'destructive'
 
@@ -17,6 +27,29 @@ const romStatusVariants: Record<RomStatus, BadgeVariant> = {
   discontinued: 'destructive',
 }
 
+const checkStatusVariants: Record<CheckStatus, BadgeVariant> = {
+  works: 'default',
+  partial: 'secondary',
+  broken: 'destructive',
+  untested: 'outline',
+}
+
+const severityVariants: Record<BugSeverity, BadgeVariant> = {
+  low: 'outline',
+  medium: 'secondary',
+  high: 'destructive',
+}
+
+const CheckStatusBadge = ({ status }: { status: CheckStatus }) => (
+  <Badge variant={checkStatusVariants[status]}>
+    {checkStatusLabels[status]}
+  </Badge>
+)
+
+const SeverityBadge = ({ severity }: { severity: BugSeverity }) => (
+  <Badge variant={severityVariants[severity]}>{severityLabels[severity]}</Badge>
+)
+
 const ProjectStatusBadge = ({ status }: { status: ProjectStatus }) => (
   <Badge variant={projectStatusVariants[status]}>
     {projectStatusLabels[status]}
@@ -27,4 +60,4 @@ const RomStatusBadge = ({ status }: { status: RomStatus }) => (
   <Badge variant={romStatusVariants[status]}>{romStatusLabels[status]}</Badge>
 )
 
-export { ProjectStatusBadge, RomStatusBadge }
+export { CheckStatusBadge, ProjectStatusBadge, RomStatusBadge, SeverityBadge }

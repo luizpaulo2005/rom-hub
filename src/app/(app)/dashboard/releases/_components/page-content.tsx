@@ -10,8 +10,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useDialog } from '@/hooks/use-dialog'
 import { dayjs } from '@/lib/date'
+import { channelLabels, releaseStatusLabels } from '@/lib/labels'
 
-import { channelLabels, statusLabels } from '../_lib/labels'
 import type { ReleaseRow, Releases } from '../_lib/queries'
 import { ChecksDialog } from './checks-dialog'
 import { ReleaseDialog } from './release-dialog'
@@ -44,7 +44,7 @@ const PageContent = ({ releases, projectOptions }: Releases) => {
       header: 'Status',
       cell: ({ status }) => (
         <Badge variant={status === 'published' ? 'default' : 'secondary'}>
-          {statusLabels[status]}
+          {releaseStatusLabels[status]}
         </Badge>
       ),
     },

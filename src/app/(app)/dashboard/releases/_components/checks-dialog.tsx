@@ -27,12 +27,12 @@ import {
 } from '@/components/ui/select'
 import { checkStatuses } from '@/db/schema'
 import { useActionMutation } from '@/hooks/use-action-mutation'
+import { checkStatusLabels } from '@/lib/labels'
 import {
   type ChecksFormInput,
   checksFormSchema,
 } from '@/lib/validation/releases'
 
-import { checkStatusLabels } from '../_lib/labels'
 import type { ReleaseRow } from '../_lib/queries'
 
 const statusItems = checkStatuses.map((value) => ({

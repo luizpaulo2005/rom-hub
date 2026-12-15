@@ -14,6 +14,7 @@ import { Separator } from '@/components/ui/separator'
 import { formatDate } from '@/lib/date'
 import { roleLabels } from '@/lib/labels'
 
+import { ProfileDelete } from './profile-delete'
 import { ProfileGithub } from './profile-github'
 import { ProfileName } from './profile-name'
 
@@ -60,6 +61,8 @@ const ProfileDialog = ({ user, open, onOpenChange }: ProfileDialogProps) => {
           </dl>
           <Separator />
           <ProfileGithub />
+          <Separator />
+          <ProfileDelete onClose={() => onOpenChange(false)} />
         </DialogBody>
       </DialogContent>
     </Dialog>

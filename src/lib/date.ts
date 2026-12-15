@@ -1,9 +1,11 @@
 import dayjs from 'dayjs'
+import relativeTime from 'dayjs/plugin/relativeTime'
 import timezone from 'dayjs/plugin/timezone'
 import utc from 'dayjs/plugin/utc'
 
 dayjs.extend(utc)
 dayjs.extend(timezone)
+dayjs.extend(relativeTime)
 
 // lê direto do process.env porque o helper também roda no client, onde o
 // env.ts (com DATABASE_URL) não pode ser importado; o env.ts valida no boot
@@ -22,4 +24,7 @@ const formatDateTime = (
 const formatDay = (day: string, template = 'MMM D, YYYY') =>
   dayjs(day).format(template)
 
-export { dayjs, formatDate, formatDateTime, formatDay }
+// "2 hours ago"; relativo ao momento da renderização no servidor
+const formatRelative = (date: dayjs.ConfigType) => dayjs(date).fromNow()
+
+export { dayjs, formatDate, formatDateTime, formatDay, formatRelative }

@@ -17,4 +17,20 @@ const supportingProject = {
   status: { in: supportedStatuses },
 }
 
-export { publicProject, publicRelease, supportedStatuses, supportingProject }
+// regra 10: evento do feed só aparece se o project é público e, quando é de
+// release, se ela segue publicada
+const publicActivity = {
+  project: publicProject,
+  OR: [
+    { releaseId: { isNull: true as const } },
+    { release: { status: 'published' as const } },
+  ],
+}
+
+export {
+  publicActivity,
+  publicProject,
+  publicRelease,
+  supportedStatuses,
+  supportingProject,
+}

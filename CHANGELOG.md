@@ -1,5 +1,11 @@
 # rom-hub
 
+## 0.16.0
+
+### Minor Changes
+
+- 71320d4: Add the status page: web, database (with latency) and Cloudflare Tunnel checks cached for 30 seconds, the app version, and active and upcoming notices, linked from the footer
+
 ## 0.15.0
 
 ### Minor Changes

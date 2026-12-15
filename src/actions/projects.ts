@@ -7,7 +7,7 @@ import { z } from 'zod'
 import { getUserIdWithPermission } from '@/auth/permission'
 import { db } from '@/db'
 import { uniqueViolationColumns } from '@/db/errors'
-import { projects } from '@/db/schema'
+import { activities, projects } from '@/db/schema'
 import type { ActionResult } from '@/lib/action-result'
 import { alreadyTaken, invalidInput } from '@/lib/catalog-submission'
 import {
@@ -56,7 +56,8 @@ const catalogErrors = async (
 }
 
 // sem id cria; com id edita um project do próprio usuário. O device não muda
-// depois da primeira release (as variantes das releases são desse device)
+// depois da primeira release (as variantes das releases são desse device).
+// Publicar e mudar status de project público gravam eventos do feed
 const saveProject = async (
   input: ProjectFormInput,
   id?: string,
@@ -76,13 +77,32 @@ const saveProject = async (
 
   if (catalogError) return catalogError
 
+  const isPublic = data.visibility === 'public'
+
   try {
     if (!id) {
-      await db.insert(projects).values({ ...data, ownerId: userId })
+      await db.transaction(async (tx) => {
+        const [created] = await tx
+          .insert(projects)
+          .values({
+            ...data,
+            ownerId: userId,
+            publishedAt: isPublic ? new Date() : null,
+          })
+          .returning({ id: projects.id })
+
+        if (isPublic) {
+          await tx.insert(activities).values({
+            type: 'project_published',
+            actorId: userId,
+            projectId: created.id,
+          })
+        }
+      })
     } else {
       const current = await db.query.projects.findFirst({
         where: { id, ownerId: userId },
-        columns: { deviceId: true },
+        columns: { deviceId: true, status: true, publishedAt: true },
         with: { releases: { columns: { id: true }, limit: 1 } },
       })
 
@@ -96,10 +116,35 @@ const saveProject = async (
         }
       }
 
-      await db
-        .update(projects)
-        .set(data)
-        .where(and(eq(projects.id, id), eq(projects.ownerId, userId)))
+      // a primeira publicação vira evento; depois dela, a mudança de status
+      // de um project público também
+      const firstPublish = isPublic && !current.publishedAt
+      const statusChanged =
+        isPublic && !!current.publishedAt && current.status !== data.status
+
+      await db.transaction(async (tx) => {
+        await tx
+          .update(projects)
+          .set({ ...data, ...(firstPublish && { publishedAt: new Date() }) })
+          .where(and(eq(projects.id, id), eq(projects.ownerId, userId)))
+
+        if (firstPublish) {
+          await tx.insert(activities).values({
+            type: 'project_published',
+            actorId: userId,
+            projectId: id,
+          })
+        }
+
+        if (statusChanged) {
+          await tx.insert(activities).values({
+            type: 'project_status_changed',
+            actorId: userId,
+            projectId: id,
+            data: { from: current.status, to: data.status },
+          })
+        }
+      })
     }
   } catch (error) {
     if (uniqueViolationColumns(error)?.includes('slug')) {

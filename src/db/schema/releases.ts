@@ -38,6 +38,8 @@ const releases = pgTable(
     channel: text().$type<ReleaseChannel>().default('stable').notNull(),
     changelog: text().default('').notNull(),
     status: text().$type<ReleaseStatus>().default('draft').notNull(),
+    // primeira vez que saiu de draft; não é limpo se voltar a draft
+    publishedAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp({ withTimezone: true })
       .defaultNow()

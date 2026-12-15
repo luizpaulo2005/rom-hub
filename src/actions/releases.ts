@@ -8,6 +8,7 @@ import { getUserIdWithPermission } from '@/auth/permission'
 import { db } from '@/db'
 import { uniqueViolationColumns } from '@/db/errors'
 import {
+  activities,
   releaseChecks,
   releaseFiles,
   releases,
@@ -94,7 +95,7 @@ const saveRelease = async (
   const current = id
     ? await db.query.releases.findFirst({
         where: { id, project: { ownerId: userId } },
-        columns: { projectId: true },
+        columns: { projectId: true, publishedAt: true },
       })
     : undefined
 
@@ -109,6 +110,9 @@ const saveRelease = async (
       fieldErrors: { projectId: 'Locked after creation' },
     }
   }
+
+  // a primeira publicação grava publishedAt e vira evento do feed
+  const firstPublish = release.status === 'published' && !current?.publishedAt
 
   try {
     await db.transaction(async (tx) => {
@@ -125,7 +129,7 @@ const saveRelease = async (
 
         const [created] = await tx
           .insert(releases)
-          .values(release)
+          .values({ ...release, publishedAt: firstPublish ? new Date() : null })
           .returning({ id: releases.id })
 
         releaseId = created.id
@@ -141,7 +145,10 @@ const saveRelease = async (
             .values(checkItems.map((item) => ({ releaseId: created.id, item })))
         }
       } else {
-        await tx.update(releases).set(release).where(eq(releases.id, releaseId))
+        await tx
+          .update(releases)
+          .set({ ...release, ...(firstPublish && { publishedAt: new Date() }) })
+          .where(eq(releases.id, releaseId))
         await tx
           .delete(releaseVariants)
           .where(eq(releaseVariants.releaseId, releaseId))
@@ -160,6 +167,15 @@ const saveRelease = async (
         await tx
           .insert(releaseFiles)
           .values(files.map((file) => ({ ...file, releaseId })))
+      }
+
+      if (firstPublish) {
+        await tx.insert(activities).values({
+          type: 'release_published',
+          actorId: userId,
+          projectId: release.projectId,
+          releaseId,
+        })
       }
     })
   } catch (error) {

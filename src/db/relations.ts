@@ -149,6 +149,22 @@ const relations = defineRelations(schema, (r) => ({
       optional: false,
     }),
   },
+  activities: {
+    actor: r.one.user({
+      from: r.activities.actorId,
+      to: r.user.id,
+      alias: 'activityActor',
+    }),
+    project: r.one.projects({
+      from: r.activities.projectId,
+      to: r.projects.id,
+      optional: false,
+    }),
+    release: r.one.releases({
+      from: r.activities.releaseId,
+      to: r.releases.id,
+    }),
+  },
   bugs: {
     project: r.one.projects({
       from: r.bugs.projectId,

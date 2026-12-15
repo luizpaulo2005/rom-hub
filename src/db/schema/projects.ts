@@ -41,6 +41,8 @@ const projects = pgTable(
     repos: jsonb().$type<ProjectRepo[]>().default([]).notNull(),
     visibility: text().$type<ProjectVisibility>().default('private').notNull(),
     status: text().$type<ProjectStatus>().default('active').notNull(),
+    // primeira vez que ficou public; não é limpo se voltar a private
+    publishedAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp({ withTimezone: true })
       .defaultNow()

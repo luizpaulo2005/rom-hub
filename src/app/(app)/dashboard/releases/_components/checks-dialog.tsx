@@ -78,10 +78,14 @@ const ChecksForm = ({ release, onDone }: ChecksFormProps) => {
     <form className="contents" onSubmit={handleSubmit((data) => mutate(data))}>
       <DialogBody className="flex flex-col gap-4">
         {fields.length > 0 ? (
-          <div className="grid grid-cols-[2fr_1fr_2fr_auto] items-center gap-2">
+          // no celular cada check ocupa duas linhas: item e status em cima,
+          // notas e lixeira embaixo
+          <div className="grid grid-cols-[2fr_1fr_auto] items-center gap-2 sm:grid-cols-[2fr_1fr_2fr_auto]">
             <span className="text-muted-foreground text-xs">Item</span>
-            <span className="text-muted-foreground text-xs">Status</span>
-            <span className="text-muted-foreground col-span-2 text-xs">
+            <span className="text-muted-foreground text-xs max-sm:col-span-2">
+              Status
+            </span>
+            <span className="text-muted-foreground col-span-2 text-xs max-sm:hidden">
               Notes
             </span>
             {fields.map((field, index) => {
@@ -128,6 +132,7 @@ const ChecksForm = ({ release, onDone }: ChecksFormProps) => {
                   <Input
                     aria-label={`Notes of check ${index + 1}`}
                     placeholder="Only 2.4 GHz"
+                    className="max-sm:col-span-2"
                     aria-invalid={!!rowErrors?.notes}
                     disabled={isPending}
                     {...register(`checks.${index}.notes`)}
@@ -137,6 +142,7 @@ const ChecksForm = ({ release, onDone }: ChecksFormProps) => {
                     variant="ghost"
                     size="icon"
                     aria-label={`Remove check ${index + 1}`}
+                    className="max-sm:mb-2"
                     disabled={isPending}
                     onClick={() => remove(index)}
                   >
@@ -144,7 +150,7 @@ const ChecksForm = ({ release, onDone }: ChecksFormProps) => {
                   </Button>
                   {rowErrors && (
                     <FieldError
-                      className="col-span-4"
+                      className="col-span-full"
                       errors={[rowErrors.item, rowErrors.notes]}
                     />
                   )}

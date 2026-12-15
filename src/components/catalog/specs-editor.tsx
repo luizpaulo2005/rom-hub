@@ -54,10 +54,12 @@ const SpecsEditor = ({
         Rows without a value are discarded when you save.
       </FieldDescription>
       {fields.length > 0 && (
-        <div className="grid grid-cols-[1fr_1fr_1.5fr_auto] gap-2">
+        <div className="grid grid-cols-[1fr_1fr_auto] gap-2 sm:grid-cols-[1fr_1fr_1.5fr_auto]">
           <span className="text-muted-foreground text-xs">Section</span>
-          <span className="text-muted-foreground text-xs">Label</span>
-          <span className="text-muted-foreground col-span-2 text-xs">
+          <span className="text-muted-foreground text-xs max-sm:col-span-2">
+            Label
+          </span>
+          <span className="text-muted-foreground col-span-2 text-xs max-sm:hidden">
             Value
           </span>
           {fields.map((field, index) => {
@@ -77,8 +79,11 @@ const SpecsEditor = ({
                   disabled={disabled}
                   {...register(`specs.${index}.label`)}
                 />
+                {/* no celular o valor desce para a linha de baixo, com a lixeira */}
                 <Input
                   aria-label={`Value of row ${index + 1}`}
+                  placeholder="Value"
+                  className="max-sm:col-span-2"
                   aria-invalid={!!rowErrors?.value}
                   disabled={disabled}
                   {...register(`specs.${index}.value`)}
@@ -88,6 +93,7 @@ const SpecsEditor = ({
                   variant="ghost"
                   size="icon"
                   aria-label={`Remove row ${index + 1}`}
+                  className="max-sm:mb-2"
                   disabled={disabled}
                   onClick={() => remove(index)}
                 >
@@ -95,7 +101,7 @@ const SpecsEditor = ({
                 </Button>
                 {rowErrors && (
                   <FieldError
-                    className="col-span-4"
+                    className="col-span-full"
                     errors={[rowErrors.group, rowErrors.label, rowErrors.value]}
                   />
                 )}

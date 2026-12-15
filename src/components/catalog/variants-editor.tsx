@@ -43,10 +43,12 @@ const VariantsEditor = ({
         Model numbers of this device, like regional or carrier versions.
       </FieldDescription>
       {fields.length > 0 && (
-        <div className="grid grid-cols-[1fr_1fr_2fr_auto] gap-2">
+        <div className="grid grid-cols-[1fr_1fr_auto] gap-2 sm:grid-cols-[1fr_1fr_2fr_auto]">
           <span className="text-muted-foreground text-xs">Model</span>
-          <span className="text-muted-foreground text-xs">Region</span>
-          <span className="text-muted-foreground col-span-2 text-xs">
+          <span className="text-muted-foreground text-xs max-sm:col-span-2">
+            Region
+          </span>
+          <span className="text-muted-foreground col-span-2 text-xs max-sm:hidden">
             Notes
           </span>
           {fields.map((field, index) => {
@@ -69,8 +71,11 @@ const VariantsEditor = ({
                   disabled={disabled}
                   {...register(`variants.${index}.region`)}
                 />
+                {/* no celular as notas descem para a linha de baixo, com a lixeira */}
                 <Input
                   aria-label={`Notes of variant ${index + 1}`}
+                  placeholder="Notes"
+                  className="max-sm:col-span-2"
                   aria-invalid={!!rowErrors?.notes}
                   disabled={disabled}
                   {...register(`variants.${index}.notes`)}
@@ -80,6 +85,7 @@ const VariantsEditor = ({
                   variant="ghost"
                   size="icon"
                   aria-label={`Remove variant ${index + 1}`}
+                  className="max-sm:mb-2"
                   disabled={disabled}
                   onClick={() => remove(index)}
                 >
@@ -87,7 +93,7 @@ const VariantsEditor = ({
                 </Button>
                 {rowErrors && (
                   <FieldError
-                    className="col-span-4"
+                    className="col-span-full"
                     errors={[
                       rowErrors.model,
                       rowErrors.region,

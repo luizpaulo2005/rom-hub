@@ -1,5 +1,8 @@
+import { Suspense } from 'react'
+
 import { Footer } from '@/components/footer'
 import { Header } from '@/components/header'
+import { NoticeBanner } from '@/components/notice-banner'
 import { QueryProvider } from '@/providers/query'
 
 const AppLayout = ({ children }: Readonly<{ children: React.ReactNode }>) => {
@@ -8,6 +11,9 @@ const AppLayout = ({ children }: Readonly<{ children: React.ReactNode }>) => {
       <QueryProvider>
         <section className="flex min-h-screen w-full flex-col">
           <Header />
+          <Suspense fallback={null}>
+            <NoticeBanner />
+          </Suspense>
           <div className="flex-1">{children}</div>
           <Footer />
         </section>

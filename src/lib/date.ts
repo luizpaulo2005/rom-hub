@@ -27,4 +27,22 @@ const formatDay = (day: string, template = 'MMM D, YYYY') =>
 // "2 hours ago"; relativo ao momento da renderização no servidor
 const formatRelative = (date: dayjs.ConfigType) => dayjs(date).fromNow()
 
-export { dayjs, formatDate, formatDateTime, formatDay, formatRelative }
+// <input type="datetime-local"> ('YYYY-MM-DDTHH:mm') lido e mostrado no fuso
+// do site, o mesmo das datas exibidas, e não no do navegador ou do servidor
+const dateTimeInputFormat = 'YYYY-MM-DDTHH:mm'
+
+const toDateTimeInput = (date: dayjs.ConfigType) =>
+  formatDateTime(date, dateTimeInputFormat)
+
+const fromDateTimeInput = (value: string) => dayjs.tz(value, timeZone).toDate()
+
+export {
+  dayjs,
+  formatDate,
+  formatDateTime,
+  formatDay,
+  formatRelative,
+  fromDateTimeInput,
+  timeZone,
+  toDateTimeInput,
+}

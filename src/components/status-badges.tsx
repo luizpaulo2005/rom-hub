@@ -4,6 +4,7 @@ import type {
   BugSeverity,
   CheckStatus,
   DeviceRequestStatus,
+  NoticeSeverity,
   ProjectStatus,
   RomStatus,
 } from '@/db/schema'
@@ -11,6 +12,7 @@ import {
   bugReportStatusLabels,
   checkStatusLabels,
   deviceRequestStatusLabels,
+  noticeSeverityLabels,
   projectStatusLabels,
   romStatusLabels,
   severityLabels,
@@ -93,10 +95,24 @@ const BugReportStatusBadge = ({ status }: { status: BugReportStatus }) => (
   </Badge>
 )
 
+const noticeSeverityVariants: Record<NoticeSeverity, BadgeVariant> = {
+  info: 'outline',
+  maintenance: 'secondary',
+  warning: 'default',
+  critical: 'destructive',
+}
+
+const NoticeSeverityBadge = ({ severity }: { severity: NoticeSeverity }) => (
+  <Badge variant={noticeSeverityVariants[severity]}>
+    {noticeSeverityLabels[severity]}
+  </Badge>
+)
+
 export {
   BugReportStatusBadge,
   CheckStatusBadge,
   DeviceRequestStatusBadge,
+  NoticeSeverityBadge,
   ProjectStatusBadge,
   RomStatusBadge,
   SeverityBadge,

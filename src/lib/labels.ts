@@ -3,6 +3,7 @@ import type {
   BugSeverity,
   CheckStatus,
   DeviceRequestStatus,
+  NoticeSeverity,
   ProjectStatus,
   ProjectVisibility,
   ReleaseChannel,
@@ -65,11 +66,19 @@ const bugReportStatusLabels: Record<BugReportStatus, string> = {
   duplicate: 'Duplicate',
 }
 
+const noticeSeverityLabels: Record<NoticeSeverity, string> = {
+  info: 'Info',
+  maintenance: 'Maintenance',
+  warning: 'Warning',
+  critical: 'Critical',
+}
+
 export {
   bugReportStatusLabels,
   channelLabels,
   checkStatusLabels,
   deviceRequestStatusLabels,
+  noticeSeverityLabels,
   projectStatusLabels,
   releaseStatusLabels,
   romStatusLabels,

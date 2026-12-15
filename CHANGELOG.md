@@ -1,5 +1,11 @@
 # rom-hub
 
+## 0.16.1
+
+### Patch Changes
+
+- c8ac856: Format notices and status code with Prettier
+
 ## 0.16.0
 
 ### Minor Changes

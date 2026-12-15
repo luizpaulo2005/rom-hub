@@ -51,7 +51,7 @@ const ProfileDelete = ({ onClose }: { onClose: () => void }) => {
         open={open}
         onOpenChange={setOpen}
         title="Delete your account?"
-        description="This can't be undone. You will be signed out and your account, sessions and device requests will be erased."
+        description="This can't be undone. You will be signed out and your account, sessions and requests will be erased."
         successMessage="Your account was deleted."
         onConfirm={handleDelete}
       />

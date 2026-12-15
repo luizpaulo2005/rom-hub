@@ -2,9 +2,11 @@
 
 import { Plus, X } from 'lucide-react'
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 
 import { cancelBugReport } from '@/actions/bug-reports'
 import { cancelDeviceRequest } from '@/actions/device-requests'
+import { cancelMaintainerRequest } from '@/actions/maintainer-requests'
 import { ConfirmDeleteDialog } from '@/components/confirm-delete-dialog'
 import { DataTable, type DataTableColumn } from '@/components/data-table'
 import {
@@ -16,7 +18,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useDialog } from '@/hooks/use-dialog'
 import { formatDate } from '@/lib/date'
 
-import type { RequestRow, Requests, SentReportRow } from '../_lib/queries'
+import type {
+  MaintainerRequestRow,
+  RequestRow,
+  Requests,
+  SentReportRow,
+} from '../_lib/queries'
+import { MaintainerRequestDialog } from './maintainer-request-dialog'
 import { RequestDialog } from './request-dialog'
 
 // resultado da triagem do dono do project
@@ -103,10 +111,93 @@ const Answer = ({ status, response, device }: RequestRow) => {
   )
 }
 
-const PageContent = ({ requests, reports }: Requests) => {
+// no aceite sem recado, avisa o que mudou
+const MaintainerAnswer = ({ status, response }: MaintainerRequestRow) => {
+  if (status === 'pending') {
+    return <span className="text-muted-foreground">Waiting for review</span>
+  }
+
+  if (!response) {
+    return (
+      <span className="text-muted-foreground">
+        {status === 'accepted' ? 'You are now a maintainer' : '—'}
+      </span>
+    )
+  }
+
+  return (
+    <span className="text-muted-foreground whitespace-normal">{response}</span>
+  )
+}
+
+const tabs = ['devices', 'reports', 'maintainer'] as const
+
+type PageContentProps = Requests & { canRequestMaintainer: boolean }
+
+const PageContent = ({
+  requests,
+  reports,
+  maintainerRequests,
+  canRequestMaintainer,
+}: PageContentProps) => {
   const requestDialog = useDialog()
   const cancelDialog = useDialog<RequestRow>()
   const cancelReportDialog = useDialog<SentReportRow>()
+  const maintainerDialog = useDialog()
+  const cancelMaintainerDialog = useDialog<MaintainerRequestRow>()
+
+  // a aba fica para quem pode pedir ou já tem histórico
+  const showMaintainer = canRequestMaintainer || maintainerRequests.length > 0
+
+  // ?tab=maintainer vem do menu do usuário; o key nas Tabs troca a aba quando
+  // o link é seguido com a página já aberta
+  const tabParam = useSearchParams().get('tab')
+  const defaultTab =
+    tabs.find(
+      (tab) => tab === tabParam && (tab !== 'maintainer' || showMaintainer),
+    ) ?? 'devices'
+  const hasPendingMaintainer = maintainerRequests.some(
+    ({ status }) => status === 'pending',
+  )
+
+  const maintainerColumns: DataTableColumn<MaintainerRequestRow>[] = [
+    {
+      header: 'Message',
+      cell: ({ message }) => (
+        <span className="line-clamp-2 whitespace-normal">
+          {message ?? <span className="text-muted-foreground">—</span>}
+        </span>
+      ),
+    },
+    {
+      header: 'Status',
+      cell: ({ status }) => <DeviceRequestStatusBadge status={status} />,
+    },
+    {
+      header: 'Answer',
+      cell: (request) => <MaintainerAnswer {...request} />,
+    },
+    {
+      header: 'Requested',
+      cell: ({ createdAt }) => formatDate(createdAt),
+      className: 'text-muted-foreground',
+    },
+    {
+      header: 'Actions',
+      srOnlyHeader: true,
+      cell: (request) =>
+        request.status === 'pending' && (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Cancel maintainer request"
+            onClick={() => cancelMaintainerDialog.openWith(request)}
+          >
+            <X />
+          </Button>
+        ),
+    },
+  ]
 
   const reportColumns: DataTableColumn<SentReportRow>[] = [
     {
@@ -196,7 +287,7 @@ const PageContent = ({ requests, reports }: Requests) => {
 
   return (
     <>
-      <Tabs defaultValue="devices">
+      <Tabs key={defaultTab} defaultValue={defaultTab}>
         <TabsList>
           <TabsTrigger value="devices">
             Devices
@@ -210,6 +301,14 @@ const PageContent = ({ requests, reports }: Requests) => {
               {reports.length}
             </span>
           </TabsTrigger>
+          {showMaintainer && (
+            <TabsTrigger value="maintainer">
+              Maintainer
+              <span className="text-muted-foreground tabular-nums">
+                {maintainerRequests.length}
+              </span>
+            </TabsTrigger>
+          )}
         </TabsList>
         <TabsContent value="devices" className="flex flex-col gap-4">
           <div className="flex justify-end">
@@ -231,7 +330,37 @@ const PageContent = ({ requests, reports }: Requests) => {
             emptyMessage="You haven't reported any bugs yet. Use Report a bug on a release page."
           />
         </TabsContent>
+        {showMaintainer && (
+          <TabsContent value="maintainer" className="flex flex-col gap-4">
+            {canRequestMaintainer && !hasPendingMaintainer && (
+              <div className="flex justify-end">
+                <Button onClick={maintainerDialog.openNew}>
+                  <Plus />
+                  Become a maintainer
+                </Button>
+              </div>
+            )}
+            <DataTable
+              rows={maintainerRequests}
+              columns={maintainerColumns}
+              emptyMessage="Maintainers publish their own projects and releases. Ask for access and an admin will review it."
+            />
+          </TabsContent>
+        )}
       </Tabs>
+      <MaintainerRequestDialog
+        open={maintainerDialog.open}
+        onOpenChange={maintainerDialog.onOpenChange}
+      />
+      <ConfirmDeleteDialog
+        open={cancelMaintainerDialog.open}
+        onOpenChange={cancelMaintainerDialog.onOpenChange}
+        title="Cancel this request?"
+        description="Your request to become a maintainer will be removed."
+        successMessage="Request canceled."
+        onConfirm={() =>
+          cancelMaintainerRequest(cancelMaintainerDialog.item?.id ?? '')}
+      />
       <ConfirmDeleteDialog
         open={cancelReportDialog.open}
         onOpenChange={cancelReportDialog.onOpenChange}

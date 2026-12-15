@@ -1,7 +1,9 @@
 import { ac } from './access-control'
 
+// só o user pede para virar maintainer
 const user = ac.newRole({
   deviceRequest: ['create'],
+  maintainerRequest: ['create'],
   comment: ['create'],
   bugReport: ['create'],
 })
@@ -25,6 +27,7 @@ const admin = ac.newRole({
   catalog: ['submit', 'review', 'update'],
   project: ['create', 'update', 'delete'],
   deviceRequest: ['create', 'review'],
+  maintainerRequest: ['review'],
   comment: ['create', 'moderate'],
   bugReport: ['create'],
   notice: ['create', 'update', 'delete'],

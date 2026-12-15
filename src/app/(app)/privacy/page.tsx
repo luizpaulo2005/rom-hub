@@ -23,7 +23,7 @@ ${site.name} is an open-source project run by the maintainer of the [${site.name
 - **Account:** name, username, email and password (stored only as a hash).
 - **GitHub sign-in:** when you sign in with or connect GitHub, we receive your GitHub login, name, email and avatar URL. We never get access to your repositories.
 - **Sessions:** the IP address and browser user agent of each signed-in session.
-- **What you post:** projects, releases, comments, bug reports, device requests and catalog submissions.
+- **What you post:** projects, releases, comments, bug reports, device and maintainer requests and catalog submissions.
 
 We do not use analytics, ads or tracking cookies. The only cookies keep you signed in, and your theme choice stays in your browser's local storage.
 
@@ -48,7 +48,7 @@ Both are based in the United States, so your data is transferred outside Brazil 
 
 ## What happens when you delete your account
 
-Your account, sessions, linked GitHub account and device requests are erased. Comments, bug reports and catalog submissions stay, because other people rely on them, but they are no longer linked to you and show as "Deleted user". If you own projects, delete them first.
+Your account, sessions, linked GitHub account and your device and maintainer requests are erased. Comments, bug reports and catalog submissions stay, because other people rely on them, but they are no longer linked to you and show as "Deleted user". If you own projects, delete them first.
 
 ## Your rights
 

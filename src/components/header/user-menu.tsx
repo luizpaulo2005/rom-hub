@@ -73,6 +73,13 @@ const UserMenu = () => {
             <DropdownMenuItem render={<Link href="/dashboard/requests" />}>
               My requests
             </DropdownMenuItem>
+            {!isMaintainer && (
+              <DropdownMenuItem
+                render={<Link href="/dashboard/requests?tab=maintainer" />}
+              >
+                Become a maintainer
+              </DropdownMenuItem>
+            )}
           </DropdownMenuGroup>
           {isMaintainer && (
             <>

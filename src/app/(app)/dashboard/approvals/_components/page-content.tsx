@@ -11,6 +11,7 @@ import type {
   Queue,
   QueueBrand,
   QueueDevice,
+  QueueMaintainerRequest,
   QueueRequest,
   QueueRom,
   QueueVariant,
@@ -21,6 +22,7 @@ import {
   SpecsTable,
   VariantsTable,
 } from './item-details'
+import { MaintainerReviewDialog } from './maintainer-review-dialog'
 import { QueueTable } from './queue-table'
 import { RequestReviewDialog } from './request-review-dialog'
 import { ReviewDialog } from './review-dialog'
@@ -84,6 +86,17 @@ const requestColumns: DataTableColumn<QueueRequest>[] = [
   },
 ]
 
+const maintainerColumns: DataTableColumn<QueueMaintainerRequest>[] = [
+  {
+    header: 'Message',
+    cell: ({ message }) => (
+      <span className="line-clamp-2 whitespace-normal">
+        {message ?? <span className="text-muted-foreground">—</span>}
+      </span>
+    ),
+  },
+]
+
 // device só é aprovado depois da brand; o servidor confere de novo
 const brandBlockedReason = ({ name, approvalStatus }: QueueDevice['brand']) => {
   if (approvalStatus === 'pending') {
@@ -103,6 +116,7 @@ const PageContent = ({
   variants,
   roms,
   requests,
+  maintainerRequests,
   deviceOptions,
 }: Queue) => {
   const brandDialog = useDialog<QueueBrand>()
@@ -110,6 +124,7 @@ const PageContent = ({
   const variantDialog = useDialog<QueueVariant>()
   const romDialog = useDialog<QueueRom>()
   const requestDialog = useDialog<QueueRequest>()
+  const maintainerDialog = useDialog<QueueMaintainerRequest>()
 
   const brand = brandDialog.item
   const device = deviceDialog.item
@@ -122,6 +137,11 @@ const PageContent = ({
     { value: 'variants', label: 'Variants', count: variants.length },
     { value: 'roms', label: 'ROMs', count: roms.length },
     { value: 'requests', label: 'Requests', count: requests.length },
+    {
+      value: 'maintainers',
+      label: 'Maintainers',
+      count: maintainerRequests.length,
+    },
   ]
 
   return (
@@ -177,7 +197,20 @@ const PageContent = ({
             onReview={requestDialog.openWith}
           />
         </TabsContent>
+        <TabsContent value="maintainers">
+          <QueueTable
+            rows={maintainerRequests}
+            columns={maintainerColumns}
+            emptyMessage="No maintainer requests waiting for review."
+            onReview={maintainerDialog.openWith}
+          />
+        </TabsContent>
       </Tabs>
+      <MaintainerReviewDialog
+        open={maintainerDialog.open}
+        onOpenChange={maintainerDialog.onOpenChange}
+        request={maintainerDialog.item}
+      />
       <RequestReviewDialog
         open={requestDialog.open}
         onOpenChange={requestDialog.onOpenChange}

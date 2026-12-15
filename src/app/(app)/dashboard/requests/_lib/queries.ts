@@ -17,48 +17,60 @@ const bugWith = {
 // mais os bugs que o dono criou de comentários dele ("Track as bug"), que
 // entram na mesma lista como aceitos
 const getRequests = async (userId: string) => {
-  const [requests, sentReports, trackedBugs] = await Promise.all([
-    db.query.deviceRequests.findMany({
-      where: { userId },
-      orderBy: { id: 'desc' },
-      columns: {
-        id: true,
-        model: true,
-        codename: true,
-        message: true,
-        status: true,
-        response: true,
-        createdAt: true,
-      },
-      with: {
-        device: {
-          columns: { marketName: true, codename: true, approvalStatus: true },
+  const [requests, sentReports, trackedBugs, maintainerRequests] =
+    await Promise.all([
+      db.query.deviceRequests.findMany({
+        where: { userId },
+        orderBy: { id: 'desc' },
+        columns: {
+          id: true,
+          model: true,
+          codename: true,
+          message: true,
+          status: true,
+          response: true,
+          createdAt: true,
         },
-      },
-    }),
-    db.query.bugReports.findMany({
-      where: { reporterId: userId },
-      columns: {
-        id: true,
-        title: true,
-        status: true,
-        rejectionReason: true,
-        createdAt: true,
-      },
-      with: { release: releaseWith, bug: bugWith },
-    }),
-    db.query.bugs.findMany({
-      where: { sourceComment: { authorId: userId } },
-      columns: { id: true, title: true, createdAt: true },
-      with: {
-        fixedIn: bugWith.with.fixedIn,
-        sourceComment: {
-          columns: { id: true },
-          with: { release: releaseWith },
+        with: {
+          device: {
+            columns: { marketName: true, codename: true, approvalStatus: true },
+          },
         },
-      },
-    }),
-  ])
+      }),
+      db.query.bugReports.findMany({
+        where: { reporterId: userId },
+        columns: {
+          id: true,
+          title: true,
+          status: true,
+          rejectionReason: true,
+          createdAt: true,
+        },
+        with: { release: releaseWith, bug: bugWith },
+      }),
+      db.query.bugs.findMany({
+        where: { sourceComment: { authorId: userId } },
+        columns: { id: true, title: true, createdAt: true },
+        with: {
+          fixedIn: bugWith.with.fixedIn,
+          sourceComment: {
+            columns: { id: true },
+            with: { release: releaseWith },
+          },
+        },
+      }),
+      db.query.maintainerRequests.findMany({
+        where: { userId },
+        orderBy: { id: 'desc' },
+        columns: {
+          id: true,
+          message: true,
+          status: true,
+          response: true,
+          createdAt: true,
+        },
+      }),
+    ])
 
   const reports = [
     ...sentReports.map((report) => ({ ...report, fromComment: false })),
@@ -81,11 +93,18 @@ const getRequests = async (userId: string) => {
     ),
   ].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
 
-  return { requests, reports }
+  return { requests, reports, maintainerRequests }
 }
 
 type Requests = Awaited<ReturnType<typeof getRequests>>
 type RequestRow = Requests['requests'][number]
 type SentReportRow = Requests['reports'][number]
+type MaintainerRequestRow = Requests['maintainerRequests'][number]
 
-export { getRequests, type RequestRow, type Requests, type SentReportRow }
+export {
+  getRequests,
+  type MaintainerRequestRow,
+  type RequestRow,
+  type Requests,
+  type SentReportRow,
+}

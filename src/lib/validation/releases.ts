@@ -1,9 +1,15 @@
 import { createInsertSchema } from 'drizzle-orm/zod'
 import { z } from 'zod'
 
-import { releaseChannels, releases, releaseStatuses } from '@/db/schema'
+import {
+  checkStatuses,
+  releaseChannels,
+  releaseChecks,
+  releases,
+  releaseStatuses,
+} from '@/db/schema'
 
-import { optionalUrl, requiredText } from './fields'
+import { optionalText, optionalUrl, requiredText } from './fields'
 
 // <input type="date"> manda 'YYYY-MM-DD' ou '' quando vazio
 const requiredDate = (label: string) =>
@@ -81,7 +87,43 @@ const releaseFormSchema = createInsertSchema(releases, {
     files: z.array(fileSchema).max(20, { error: 'At most 20 files' }),
   })
 
+// o item é único dentro da release; compara sem diferenciar caixa
+const checksFormSchema = z.object({
+  checks: z
+    .array(
+      createInsertSchema(releaseChecks, {
+        item: requiredText('Item', 100),
+        status: z.enum(checkStatuses),
+        notes: optionalText(500),
+      }).pick({ item: true, status: true, notes: true }),
+    )
+    .max(100, { error: 'At most 100 checks' })
+    .superRefine((checks, ctx) => {
+      const seen = new Set<string>()
+
+      checks.forEach(({ item }, index) => {
+        const key = item.trim().toLowerCase()
+
+        if (seen.has(key)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [index, 'item'],
+            message: 'Duplicate item',
+          })
+        }
+        seen.add(key)
+      })
+    }),
+})
+
 type ReleaseFormInput = z.input<typeof releaseFormSchema>
 type ReleaseFormData = z.output<typeof releaseFormSchema>
+type ChecksFormInput = z.input<typeof checksFormSchema>
 
-export { type ReleaseFormData, type ReleaseFormInput, releaseFormSchema }
+export {
+  type ChecksFormInput,
+  checksFormSchema,
+  type ReleaseFormData,
+  type ReleaseFormInput,
+  releaseFormSchema,
+}

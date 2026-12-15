@@ -22,6 +22,7 @@ import { ProfileDialog } from './profile-dialog'
 const maintainerLinks = [
   { href: '/dashboard/projects', label: 'My projects' },
   { href: '/dashboard/releases', label: 'My releases' },
+  { href: '/dashboard/bugs', label: 'My bugs' },
   { href: '/dashboard/submissions', label: 'My submissions' },
 ]
 

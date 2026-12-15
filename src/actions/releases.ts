@@ -7,10 +7,18 @@ import { z } from 'zod'
 import { getUserIdWithPermission } from '@/auth/permission'
 import { db } from '@/db'
 import { uniqueViolationColumns } from '@/db/errors'
-import { releaseFiles, releases, releaseVariants } from '@/db/schema'
+import {
+  releaseChecks,
+  releaseFiles,
+  releases,
+  releaseVariants,
+} from '@/db/schema'
 import type { ActionResult } from '@/lib/action-result'
 import { alreadyTaken, invalidInput } from '@/lib/catalog-submission'
+import { defaultCheckItems } from '@/lib/checks'
 import {
+  type ChecksFormInput,
+  checksFormSchema,
   type ReleaseFormInput,
   releaseFormSchema,
 } from '@/lib/validation/releases'
@@ -90,12 +98,31 @@ const saveRelease = async (
       let releaseId = id
 
       if (!releaseId) {
+        // a anterior é buscada antes de inserir, senão a nova seria a última
+        const previous = await tx.query.releases.findFirst({
+          where: { projectId: release.projectId },
+          orderBy: { createdAt: 'desc' },
+          columns: { id: true },
+          with: { checks: { columns: { item: true }, orderBy: { id: 'asc' } } },
+        })
+
         const [created] = await tx
           .insert(releases)
           .values(release)
           .returning({ id: releases.id })
 
         releaseId = created.id
+
+        // checks da anterior, todos untested; a primeira usa o modelo padrão
+        const checkItems = previous
+          ? previous.checks.map(({ item }) => item)
+          : defaultCheckItems
+
+        if (checkItems.length) {
+          await tx
+            .insert(releaseChecks)
+            .values(checkItems.map((item) => ({ releaseId: created.id, item })))
+        }
       } else {
         await tx.update(releases).set(release).where(eq(releases.id, releaseId))
         await tx
@@ -132,6 +159,37 @@ const saveRelease = async (
   return { ok: true }
 }
 
+// os checks do form substituem os anteriores da release
+const saveReleaseChecks = async (
+  releaseId: string,
+  input: ChecksFormInput,
+): Promise<ActionResult> => {
+  const userId = await getUserIdWithPermission({ project: ['update'] })
+
+  if (!userId) return forbidden
+
+  const parsed = checksFormSchema.safeParse(input)
+
+  if (!parsed.success || !isUuid(releaseId)) return invalidInput
+  if (!(await isOwnRelease(releaseId, userId))) return releaseNotFound
+
+  const { checks } = parsed.data
+
+  await db.transaction(async (tx) => {
+    await tx.delete(releaseChecks).where(eq(releaseChecks.releaseId, releaseId))
+
+    if (checks.length) {
+      await tx
+        .insert(releaseChecks)
+        .values(checks.map((check) => ({ ...check, releaseId })))
+    }
+  })
+
+  refresh()
+
+  return { ok: true }
+}
+
 const deleteRelease = async (id: string): Promise<ActionResult> => {
   const userId = await getUserIdWithPermission({ project: ['delete'] })
 
@@ -146,4 +204,4 @@ const deleteRelease = async (id: string): Promise<ActionResult> => {
   return { ok: true }
 }
 
-export { deleteRelease, saveRelease }
+export { deleteRelease, saveRelease, saveReleaseChecks }

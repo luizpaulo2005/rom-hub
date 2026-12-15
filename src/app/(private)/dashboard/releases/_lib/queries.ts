@@ -20,6 +20,10 @@ const getReleases = async (userId: string) => {
           },
           orderBy: { id: 'asc' },
         },
+        checks: {
+          columns: { item: true, status: true, notes: true },
+          orderBy: { id: 'asc' },
+        },
       },
     }),
     db.query.projects.findMany({

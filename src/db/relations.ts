@@ -111,6 +111,10 @@ const relations = defineRelations(schema, (r) => ({
       from: r.projects.id,
       to: r.releases.projectId,
     }),
+    bugs: r.many.bugs({
+      from: r.projects.id,
+      to: r.bugs.projectId,
+    }),
   },
   releases: {
     project: r.one.projects({
@@ -126,12 +130,40 @@ const relations = defineRelations(schema, (r) => ({
       from: r.releases.id,
       to: r.releaseFiles.releaseId,
     }),
+    checks: r.many.releaseChecks({
+      from: r.releases.id,
+      to: r.releaseChecks.releaseId,
+    }),
   },
   releaseFiles: {
     release: r.one.releases({
       from: r.releaseFiles.releaseId,
       to: r.releases.id,
       optional: false,
+    }),
+  },
+  releaseChecks: {
+    release: r.one.releases({
+      from: r.releaseChecks.releaseId,
+      to: r.releases.id,
+      optional: false,
+    }),
+  },
+  bugs: {
+    project: r.one.projects({
+      from: r.bugs.projectId,
+      to: r.projects.id,
+      optional: false,
+    }),
+    foundIn: r.one.releases({
+      from: r.bugs.foundInId,
+      to: r.releases.id,
+      alias: 'bugFoundIn',
+    }),
+    fixedIn: r.one.releases({
+      from: r.bugs.fixedInId,
+      to: r.releases.id,
+      alias: 'bugFixedIn',
     }),
   },
 }))

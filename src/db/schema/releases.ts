@@ -16,9 +16,11 @@ import { projects } from './projects'
 
 const releaseChannels = ['stable', 'beta'] as const
 const releaseStatuses = ['draft', 'published'] as const
+const checkStatuses = ['works', 'partial', 'broken', 'untested'] as const
 
 type ReleaseChannel = (typeof releaseChannels)[number]
 type ReleaseStatus = (typeof releaseStatuses)[number]
+type CheckStatus = (typeof checkStatuses)[number]
 
 const releases = pgTable(
   'releases',
@@ -87,7 +89,33 @@ const releaseFiles = pgTable(
   (table) => [index('release_files_releaseId_idx').on(table.releaseId)],
 )
 
+// o que funciona na release (Wi-Fi, câmera...). Release nova copia os checks
+// da anterior como untested; a ordem vem do id (uuid v7), como nos arquivos
+const releaseChecks = pgTable(
+  'release_checks',
+  {
+    id: uuid()
+      .primaryKey()
+      .$defaultFn(() => uuidv7()),
+    releaseId: uuid()
+      .notNull()
+      .references(() => releases.id, { onDelete: 'cascade' }),
+    item: text().notNull(),
+    status: text().$type<CheckStatus>().default('untested').notNull(),
+    notes: text(),
+  },
+  (table) => [
+    unique('release_checks_releaseId_item_unique').on(
+      table.releaseId,
+      table.item,
+    ),
+  ],
+)
+
 export {
+  checkStatuses,
+  type CheckStatus,
+  releaseChecks,
   type ReleaseChannel,
   releaseChannels,
   releaseFiles,

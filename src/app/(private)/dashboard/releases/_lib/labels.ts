@@ -1,4 +1,4 @@
-import type { ReleaseChannel, ReleaseStatus } from '@/db/schema'
+import type { CheckStatus, ReleaseChannel, ReleaseStatus } from '@/db/schema'
 
 const channelLabels: Record<ReleaseChannel, string> = {
   stable: 'Stable',
@@ -10,4 +10,11 @@ const statusLabels: Record<ReleaseStatus, string> = {
   published: 'Published',
 }
 
-export { channelLabels, statusLabels }
+const checkStatusLabels: Record<CheckStatus, string> = {
+  works: 'Works',
+  partial: 'Partial',
+  broken: 'Broken',
+  untested: 'Untested',
+}
+
+export { channelLabels, checkStatusLabels, statusLabels }

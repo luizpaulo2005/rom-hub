@@ -1,5 +1,11 @@
 # rom-hub
 
+## 0.23.0
+
+### Minor Changes
+
+- 770b156: Record role changes, deletions and comment moderation in an audit log that admins can browse
+
 ## 0.22.0
 
 ### Minor Changes

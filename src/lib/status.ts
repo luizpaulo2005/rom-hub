@@ -11,7 +11,7 @@ type Check = { ok: boolean; latencyMs?: number }
 const withTimeout = async <T>(promise: Promise<T>) => {
   let timer: ReturnType<typeof setTimeout> | undefined
 
-  const timeout = new Promise<never>((_, reject) => {
+  const timeout = new Promise<never>((_resolve, reject) => {
     timer = setTimeout(
       () => reject(new Error(`timed out after ${checkTimeoutMs} ms`)),
       checkTimeoutMs,

@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     'out/**',
     'build/**',
     'next-env.d.ts',
+    // plugin remember: tem .gitignore próprio, que o resolve abaixo não lê
+    '.remember/**',
     ...resolveIgnoresFromGitignore(),
   ]),
   ...nextVitals,

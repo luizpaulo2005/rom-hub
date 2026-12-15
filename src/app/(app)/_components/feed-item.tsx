@@ -52,7 +52,7 @@ const FeedItem = ({ activity }: { activity: FeedActivity }) => {
     : projectHref
 
   let sentence: ReactNode
-  let detail: ReactNode = null
+  let detail: ReactNode
 
   if (type === 'release_published' && release) {
     sentence = (

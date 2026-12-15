@@ -15,7 +15,7 @@ jobs:
 
     defaults:
       run:
-        working-directory: /var/www/rom-hub
+        working-directory: /home/luizp/www/rom-hub
 
     steps:
       - name: Pull latest changes

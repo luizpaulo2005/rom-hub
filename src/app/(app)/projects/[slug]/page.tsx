@@ -15,11 +15,14 @@ import { formatDay } from '@/lib/date'
 import { channelLabels } from '@/lib/labels'
 
 import { DiscontinuedNotice } from '../_components/discontinued-notice'
+import { Discussion } from '../_components/discussion'
 import { getProject, type ProjectDetails } from '../_lib/queries'
 
 type Release = ProjectDetails['releases'][number]
 
-const releaseColumns = (slug: string): DataTableColumn<Release & { id: string }>[] => [
+const releaseColumns = (
+  slug: string,
+): DataTableColumn<Release & { id: string }>[] => [
   {
     header: 'Release',
     cell: ({ versionTag }) => (
@@ -128,6 +131,14 @@ const ProjectView = async ({
             </div>
           </Section>
         )}
+        <Suspense fallback={<PageLoader />}>
+          <Discussion
+            projectId={project.id}
+            releaseId={null}
+            ownerId={project.ownerId}
+            description="Questions and feedback about this project."
+          />
+        </Suspense>
       </div>
     </>
   )

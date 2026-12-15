@@ -5,6 +5,7 @@ const statement = {
   catalog: ['submit', 'review', 'update'],
   project: ['create', 'update', 'delete'],
   deviceRequest: ['create', 'review'],
+  comment: ['create', 'moderate'],
   notice: ['create', 'update', 'delete'],
 } as const
 

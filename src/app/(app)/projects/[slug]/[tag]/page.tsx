@@ -16,6 +16,7 @@ import { channelLabels } from '@/lib/labels'
 import { bugsInRelease } from '@/lib/release-bugs'
 
 import { DiscontinuedNotice } from '../../_components/discontinued-notice'
+import { Discussion } from '../../_components/discussion'
 import { getRelease, type ReleaseDetails } from '../../_lib/queries'
 import { BugList } from './_components/release-bugs'
 import { ReleaseFiles } from './_components/release-files'
@@ -100,7 +101,9 @@ const ReleaseView = async ({ params }: ReleaseParams) => {
           {facts.map(({ label, value, mono }) => (
             <div key={label} className="flex flex-col gap-1">
               <dt className="text-muted-foreground text-xs">{label}</dt>
-              <dd className={mono ? 'font-mono text-sm' : 'text-sm font-medium'}>
+              <dd
+                className={mono ? 'font-mono text-sm' : 'text-sm font-medium'}
+              >
                 {value ?? '—'}
               </dd>
             </div>
@@ -159,6 +162,14 @@ const ReleaseView = async ({ params }: ReleaseParams) => {
             <BugList bugs={bugs.fixed} emptyMessage="" />
           </Section>
         )}
+        <Suspense fallback={<PageLoader />}>
+          <Discussion
+            projectId={project.id}
+            releaseId={release.id}
+            ownerId={project.ownerId}
+            description="Questions and feedback about this build."
+          />
+        </Suspense>
       </div>
     </>
   )

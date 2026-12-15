@@ -1,4 +1,10 @@
-import { ArrowRight, Package, RefreshCw, Rocket } from 'lucide-react'
+import {
+  ArrowRight,
+  MessageSquare,
+  Package,
+  RefreshCw,
+  Rocket,
+} from 'lucide-react'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
@@ -27,7 +33,8 @@ const DetailCard = ({ children }: { children: ReactNode }) => (
 )
 
 const FeedItem = ({ activity }: { activity: FeedActivity }) => {
-  const { type, data, createdAt, actor, project, release } = activity
+  const { type, data, createdAt, actor, project, release, commentCount } =
+    activity
   const Icon = icons[type]
   const actorName = submitterLabel(actor)
   const projectHref = `/projects/${project.slug}`
@@ -39,22 +46,25 @@ const FeedItem = ({ activity }: { activity: FeedActivity }) => {
     </Link>
   )
 
+  // página do evento: a da release ou a do project
+  const threadHref = release
+    ? `${projectHref}/${encodeURIComponent(release.versionTag)}`
+    : projectHref
+
   let sentence: ReactNode
   let detail: ReactNode = null
 
   if (type === 'release_published' && release) {
-    const releaseHref = `${projectHref}/${encodeURIComponent(release.versionTag)}`
-
     sentence = (
       <>
-        <span className="font-medium">{actorName}</span> released a new build
-        of {projectLink}
+        <span className="font-medium">{actorName}</span> released a new build of{' '}
+        {projectLink}
       </>
     )
     detail = (
       <DetailCard>
         <div className="flex flex-wrap items-center gap-2">
-          <Link href={releaseHref} className={`${linkClass} font-mono`}>
+          <Link href={threadHref} className={`${linkClass} font-mono`}>
             {release.versionTag}
           </Link>
           <Badge variant={release.channel === 'beta' ? 'secondary' : 'outline'}>
@@ -67,11 +77,7 @@ const FeedItem = ({ activity }: { activity: FeedActivity }) => {
       </DetailCard>
     )
   } else if (type === 'project_status_changed' && data) {
-    sentence = (
-      <>
-        {projectLink} changed status
-      </>
-    )
+    sentence = <>{projectLink} changed status</>
     detail = (
       <div className="mt-2 flex items-center gap-2">
         <ProjectStatusBadge status={data.from} />
@@ -82,8 +88,7 @@ const FeedItem = ({ activity }: { activity: FeedActivity }) => {
   } else {
     sentence = (
       <>
-        <span className="font-medium">{actorName}</span> published a new
-        project
+        <span className="font-medium">{actorName}</span> published a new project
       </>
     )
     detail = (
@@ -111,6 +116,13 @@ const FeedItem = ({ activity }: { activity: FeedActivity }) => {
           </time>
         </div>
         {detail}
+        <Link
+          href={`${threadHref}#comments`}
+          className="text-muted-foreground hover:text-foreground mt-2 inline-flex items-center gap-1.5 text-xs"
+        >
+          <MessageSquare className="size-3.5" />
+          {commentCount === 1 ? '1 comment' : `${commentCount} comments`}
+        </Link>
       </div>
     </li>
   )

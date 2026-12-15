@@ -27,7 +27,14 @@ const getProjects = () =>
 const getProject = cache((slug: string) =>
   db.query.projects.findFirst({
     where: { slug, ...publicProject },
-    columns: { id: true, slug: true, name: true, status: true, repos: true },
+    columns: {
+      id: true,
+      ownerId: true,
+      slug: true,
+      name: true,
+      status: true,
+      repos: true,
+    },
     with: {
       owner: { columns: ownerColumns },
       device: { columns: { marketName: true, codename: true } },
@@ -50,10 +57,20 @@ const getProject = cache((slug: string) =>
 // project (o filtro de abertos/corrigidos é feito em bugsInRelease)
 const getRelease = cache((slug: string, versionTag: string) =>
   db.query.releases.findFirst({
-    where: { versionTag, ...publicRelease, project: { ...publicProject, slug } },
+    where: {
+      versionTag,
+      ...publicRelease,
+      project: { ...publicProject, slug },
+    },
     with: {
       project: {
-        columns: { name: true, slug: true, status: true },
+        columns: {
+          id: true,
+          ownerId: true,
+          name: true,
+          slug: true,
+          status: true,
+        },
         with: {
           device: { columns: { marketName: true, codename: true } },
           bugs: {

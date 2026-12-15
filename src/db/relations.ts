@@ -173,6 +173,13 @@ const relations = defineRelations(schema, (r) => ({
       to: r.devices.id,
     }),
   },
+  auditLogs: {
+    actor: r.one.user({
+      from: r.auditLogs.actorId,
+      to: r.user.id,
+      alias: 'auditLogActor',
+    }),
+  },
   maintainerRequests: {
     submitter: r.one.user({
       from: r.maintainerRequests.userId,

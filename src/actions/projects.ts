@@ -9,6 +9,7 @@ import { db } from '@/db'
 import { uniqueViolationColumns } from '@/db/errors'
 import { activities, projects } from '@/db/schema'
 import type { ActionResult } from '@/lib/action-result'
+import { audit } from '@/lib/audit'
 import { alreadyTaken, invalidInput } from '@/lib/catalog-submission'
 import {
   type ProjectFormInput,
@@ -165,10 +166,23 @@ const deleteProject = async (id: string): Promise<ActionResult> => {
   if (!userId) return forbidden
   if (!isUuid(id)) return invalidInput
 
-  const [deleted] = await db
-    .delete(projects)
-    .where(and(eq(projects.id, id), eq(projects.ownerId, userId)))
-    .returning({ id: projects.id })
+  const deleted = await db.transaction(async (tx) => {
+    const [project] = await tx
+      .delete(projects)
+      .where(and(eq(projects.id, id), eq(projects.ownerId, userId)))
+      .returning({ name: projects.name })
+
+    if (project) {
+      await audit(tx, {
+        actorId: userId,
+        action: 'project.delete',
+        targetId: id,
+        summary: project.name,
+      })
+    }
+
+    return !!project
+  })
 
   if (!deleted) return projectNotFound
 

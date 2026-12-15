@@ -31,6 +31,7 @@ const adminLinks = [
   { href: '/dashboard/catalog', label: 'Catalog' },
   { href: '/dashboard/users', label: 'Users' },
   { href: '/dashboard/notices', label: 'Notices' },
+  { href: '/dashboard/audit', label: 'Audit log' },
 ]
 
 const UserMenu = () => {

@@ -15,6 +15,7 @@ import {
   releaseVariants,
 } from '@/db/schema'
 import type { ActionResult } from '@/lib/action-result'
+import { audit } from '@/lib/audit'
 import { alreadyTaken, invalidInput } from '@/lib/catalog-submission'
 import { defaultCheckItems } from '@/lib/checks'
 import {
@@ -228,9 +229,23 @@ const deleteRelease = async (id: string): Promise<ActionResult> => {
 
   if (!userId) return forbidden
   if (!isUuid(id)) return invalidInput
-  if (!(await isOwnRelease(id, userId))) return releaseNotFound
+  const release = await db.query.releases.findFirst({
+    where: { id, project: { ownerId: userId } },
+    columns: { versionTag: true },
+    with: { project: { columns: { name: true } } },
+  })
 
-  await db.delete(releases).where(eq(releases.id, id))
+  if (!release) return releaseNotFound
+
+  await db.transaction(async (tx) => {
+    await tx.delete(releases).where(eq(releases.id, id))
+    await audit(tx, {
+      actorId: userId,
+      action: 'release.delete',
+      targetId: id,
+      summary: `${release.project.name} ${release.versionTag}`,
+    })
+  })
 
   refresh()
 

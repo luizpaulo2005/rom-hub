@@ -8,6 +8,7 @@ import { getUserIdWithPermission } from '@/auth/permission'
 import { db } from '@/db'
 import { notices } from '@/db/schema'
 import type { ActionResult } from '@/lib/action-result'
+import { audit } from '@/lib/audit'
 import { invalidInput } from '@/lib/catalog-submission'
 import {
   type NoticeFormInput,
@@ -93,10 +94,23 @@ const deleteNotice = async (id: string): Promise<ActionResult> => {
   if (!userId) return forbidden
   if (!isUuid(id)) return invalidInput
 
-  const [deleted] = await db
-    .delete(notices)
-    .where(eq(notices.id, id))
-    .returning({ id: notices.id })
+  const deleted = await db.transaction(async (tx) => {
+    const [notice] = await tx
+      .delete(notices)
+      .where(eq(notices.id, id))
+      .returning({ title: notices.title })
+
+    if (notice) {
+      await audit(tx, {
+        actorId: userId,
+        action: 'notice.delete',
+        targetId: id,
+        summary: notice.title,
+      })
+    }
+
+    return !!notice
+  })
 
   if (!deleted) return noticeNotFound
 

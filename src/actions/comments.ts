@@ -12,8 +12,10 @@ import {
 import { db } from '@/db'
 import { comments } from '@/db/schema'
 import type { ActionResult } from '@/lib/action-result'
+import { audit } from '@/lib/audit'
 import { invalidInput } from '@/lib/catalog-submission'
 import { publicProject, publicRelease } from '@/lib/public'
+import { submitterLabel } from '@/lib/submitter-label'
 import {
   type CommentFormInput,
   commentFormSchema,
@@ -162,7 +164,10 @@ const deleteComment = async (id: string): Promise<ActionResult> => {
   const comment = await db.query.comments.findFirst({
     where: { id, deletedAt: { isNull: true } },
     columns: { authorId: true },
-    with: { project: { columns: { ownerId: true } } },
+    with: {
+      project: { columns: { ownerId: true, name: true } },
+      author: { columns: { name: true, username: true } },
+    },
   })
 
   if (!comment) return commentNotFound
@@ -174,10 +179,23 @@ const deleteComment = async (id: string): Promise<ActionResult> => {
 
   if (!canDelete) return notAllowed
 
-  await db
-    .update(comments)
-    .set({ body: '', deletedAt: new Date() })
-    .where(and(eq(comments.id, id), isNull(comments.deletedAt)))
+  // apagar o próprio comentário não é moderação, então não vai para o log
+  await db.transaction(async (tx) => {
+    const [deleted] = await tx
+      .update(comments)
+      .set({ body: '', deletedAt: new Date() })
+      .where(and(eq(comments.id, id), isNull(comments.deletedAt)))
+      .returning({ id: comments.id })
+
+    if (deleted && comment.authorId !== userId) {
+      await audit(tx, {
+        actorId: userId,
+        action: 'comment.moderate',
+        targetId: id,
+        summary: `Comment by ${submitterLabel(comment.author)} on ${comment.project.name}`,
+      })
+    }
+  })
 
   refresh()
 

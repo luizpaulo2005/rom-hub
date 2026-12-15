@@ -8,7 +8,10 @@ import { getUserIdWithPermission } from '@/auth/permission'
 import { db } from '@/db'
 import { maintainerRequests, user } from '@/db/schema'
 import type { ActionResult } from '@/lib/action-result'
+import { audit } from '@/lib/audit'
 import { invalidInput } from '@/lib/catalog-submission'
+import { roleLabels } from '@/lib/labels'
+import { submitterLabel } from '@/lib/submitter-label'
 import { rejectRequestFormSchema } from '@/lib/validation/device-requests'
 import {
   type MaintainerRequestFormInput,
@@ -122,7 +125,7 @@ const acceptMaintainerRequest = async (
 
     if (!request) return false
 
-    await tx
+    const [promoted] = await tx
       .update(user)
       .set({ role: 'maintainer' })
       .where(
@@ -131,6 +134,17 @@ const acceptMaintainerRequest = async (
           or(eq(user.role, 'user'), isNull(user.role)),
         ),
       )
+      .returning({ name: user.name, username: user.username })
+
+    // sem linha, o cargo não mudou (a conta já era maior que user)
+    if (promoted) {
+      await audit(tx, {
+        actorId: reviewerId,
+        action: 'user.role_change',
+        targetId: request.userId,
+        summary: `${submitterLabel(promoted)}: ${roleLabels.user} → ${roleLabels.maintainer} (request accepted)`,
+      })
+    }
 
     return true
   })

@@ -6,8 +6,13 @@ import { z } from 'zod'
 
 import { auth } from '@/auth'
 import { getSession, hasPermission } from '@/auth/permission'
+import type { UserRole } from '@/auth/roles'
+import { db } from '@/db'
 import type { ActionResult } from '@/lib/action-result'
+import { audit } from '@/lib/audit'
 import { invalidInput } from '@/lib/catalog-submission'
+import { roleLabels } from '@/lib/labels'
+import { submitterLabel } from '@/lib/submitter-label'
 import { type RoleFormInput, roleFormSchema } from '@/lib/validation/users'
 
 const forbidden: ActionResult = {
@@ -38,15 +43,35 @@ const setUserRole = async (
     return { ok: false, error: 'You cannot change your own role.' }
   }
 
+  const target = await db.query.user.findFirst({
+    where: { id: userId },
+    columns: { name: true, username: true, role: true },
+  })
+
+  if (!target) return { ok: false, error: 'This user was not found.' }
+
+  const from = (target.role ?? 'user') as UserRole
+  const to = parsed.data.role
+
   try {
     await auth.api.setRole({
-      body: { userId, role: parsed.data.role },
+      body: { userId, role: to },
       headers: await headers(),
     })
   } catch (error) {
     console.error('[users] set role failed:', error)
 
     return { ok: false, error: 'Could not change the role. Try again.' }
+  }
+
+  // o setRole roda fora da nossa transação; o log vem logo depois
+  if (from !== to) {
+    await audit(db, {
+      actorId: session.user.id,
+      action: 'user.role_change',
+      targetId: userId,
+      summary: `${submitterLabel(target)}: ${roleLabels[from]} → ${roleLabels[to]}`,
+    })
   }
 
   refresh()

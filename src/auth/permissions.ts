@@ -9,6 +9,7 @@ const statement = {
   comment: ['create', 'moderate'],
   bugReport: ['create'],
   notice: ['create', 'update', 'delete'],
+  auditLog: ['list'],
 } as const
 
 export { statement }

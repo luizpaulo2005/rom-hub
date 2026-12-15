@@ -30,7 +30,7 @@ We do not use analytics, ads or tracking cookies. The only cookies keep you sign
 ## Why we use it
 
 - **To run the service you signed up for** (LGPD art. 7, V): your account, sign-in and what you publish.
-- **For security** (LGPD art. 7, IX, legitimate interest): IP addresses limit repeated sign-in attempts and help us investigate abuse.
+- **For security** (LGPD art. 7, IX, legitimate interest): IP addresses limit repeated sign-in attempts and help us investigate abuse. Role changes, deletions and removed comments are recorded in an audit log that only admins can see.
 
 We do not sell your data or use it for profiling.
 
@@ -45,6 +45,7 @@ Both are based in the United States, so your data is transferred outside Brazil 
 
 - Account data and what you post: until you delete your account.
 - Sessions: they expire 30 days after your last visit, or when you sign out.
+- Audit log: kept for security, including the usernames involved, even after an account is deleted.
 
 ## What happens when you delete your account
 

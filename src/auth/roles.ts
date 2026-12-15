@@ -31,6 +31,7 @@ const admin = ac.newRole({
   comment: ['create', 'moderate'],
   bugReport: ['create'],
   notice: ['create', 'update', 'delete'],
+  auditLog: ['list'],
 })
 
 const roles = { user, maintainer, admin }

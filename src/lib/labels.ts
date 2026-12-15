@@ -1,5 +1,6 @@
 import type { UserRole } from '@/auth/roles'
 import type {
+  AuditAction,
   BugReportStatus,
   BugSeverity,
   CheckStatus,
@@ -80,7 +81,17 @@ const roleLabels: Record<UserRole, string> = {
   admin: 'Admin',
 }
 
+const auditActionLabels: Record<AuditAction, string> = {
+  'user.role_change': 'Role changed',
+  'project.delete': 'Project deleted',
+  'release.delete': 'Release deleted',
+  'bug.delete': 'Bug deleted',
+  'notice.delete': 'Notice deleted',
+  'comment.moderate': 'Comment removed',
+}
+
 export {
+  auditActionLabels,
   bugReportStatusLabels,
   channelLabels,
   checkStatusLabels,

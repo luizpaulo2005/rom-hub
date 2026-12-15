@@ -4,6 +4,7 @@ export {
   type ApprovalStatus,
   editableStatuses,
 } from './approval'
+export * from './audit-logs'
 export * from './auth'
 export * from './brands'
 export * from './bug-reports'

@@ -9,6 +9,7 @@ import { db } from '@/db'
 import { uniqueViolationColumns } from '@/db/errors'
 import { bugs } from '@/db/schema'
 import type { ActionResult } from '@/lib/action-result'
+import { audit } from '@/lib/audit'
 import { checkBug } from '@/lib/bug-checks'
 import { invalidInput } from '@/lib/catalog-submission'
 import {
@@ -77,7 +78,21 @@ const deleteBug = async (id: string): Promise<ActionResult> => {
   if (!isUuid(id)) return invalidInput
   if (!(await isOwnBug(id, userId))) return bugNotFound
 
-  await db.delete(bugs).where(eq(bugs.id, id))
+  await db.transaction(async (tx) => {
+    const [bug] = await tx
+      .delete(bugs)
+      .where(eq(bugs.id, id))
+      .returning({ title: bugs.title })
+
+    if (bug) {
+      await audit(tx, {
+        actorId: userId,
+        action: 'bug.delete',
+        targetId: id,
+        summary: bug.title,
+      })
+    }
+  })
 
   refresh()
 

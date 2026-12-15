@@ -1,5 +1,11 @@
 # rom-hub
 
+## 0.20.0
+
+### Minor Changes
+
+- 5e8c86c: Make the layout readable on mobile: drawer menu in the header, padded footer and scrollable tab lists
+
 ## 0.19.0
 
 ### Minor Changes

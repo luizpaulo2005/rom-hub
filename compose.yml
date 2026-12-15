@@ -19,5 +19,40 @@ services:
     restart: unless-stopped
     stop_grace_period: 1m
 
+  # analytics: sobe só com --profile analytics (o dev local não precisa)
+  umami-db:
+    image: postgres:19.0-alpine
+    profiles: [analytics]
+    environment:
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: ${DOCKER_UMAMI_DB_PASSWORD-}
+      POSTGRES_DB: umami
+    volumes:
+      - umami_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U umami -d umami"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    stop_grace_period: 1m
+
+  # o app repassa /stats.js e /api/send para cá (UMAMI_URL); o IP real vem
+  # do Cloudflare no cf-connecting-ip
+  umami:
+    image: docker.umami.is/umami-software/umami:latest
+    profiles: [analytics]
+    ports:
+      - "127.0.0.1:${DOCKER_UMAMI_PORT-6904}:3000"
+    environment:
+      DATABASE_URL: postgresql://umami:${DOCKER_UMAMI_DB_PASSWORD-}@umami-db:5432/umami
+      APP_SECRET: ${DOCKER_UMAMI_APP_SECRET-}
+      CLIENT_IP_HEADER: cf-connecting-ip
+    depends_on:
+      umami-db:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   pg_data:
+  umami_data:

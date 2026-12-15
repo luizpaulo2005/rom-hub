@@ -24,13 +24,15 @@ ${site.name} is an open-source project run by the maintainer of the [${site.name
 - **GitHub sign-in:** when you sign in with or connect GitHub, we receive your GitHub login, name, email and avatar URL. We never get access to your repositories.
 - **Sessions:** the IP address and browser user agent of each signed-in session.
 - **What you post:** projects, releases, comments, bug reports, device and maintainer requests and catalog submissions.
+- **Visits:** we count page views with [Umami](https://umami.is), an open-source analytics tool that runs on our own server. It records the page, the site you came from, your browser, operating system, device type and country. It sets no cookies, does not keep your IP address and cannot follow you across other sites. If your browser sends Do Not Track, you are not counted.
 
-We do not use analytics, ads or tracking cookies. The only cookies keep you signed in, and your theme choice stays in your browser's local storage.
+We do not use ads or tracking cookies. The only cookies keep you signed in, and your theme choice stays in your browser's local storage.
 
 ## Why we use it
 
 - **To run the service you signed up for** (LGPD art. 7, V): your account, sign-in and what you publish.
 - **For security** (LGPD art. 7, IX, legitimate interest): IP addresses limit repeated sign-in attempts and help us investigate abuse. Role changes, deletions and removed comments are recorded in an audit log that only admins can see.
+- **To improve the site** (LGPD art. 7, IX, legitimate interest): visit counts show which pages people use, without identifying anyone.
 
 We do not sell your data or use it for profiling.
 

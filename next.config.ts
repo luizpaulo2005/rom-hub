@@ -18,6 +18,22 @@ const nextConfig: NextConfig = {
       ],
     },
   ],
+  // Umami pelo próprio domínio: o navegador não fala com terceiros e o
+  // bloqueador de anúncio não barra. Entra no build, então o UMAMI_URL
+  // (ex.: http://127.0.0.1:6904) precisa existir na hora do build
+  rewrites: async () =>
+    process.env.UMAMI_URL
+      ? [
+          {
+            source: '/stats.js',
+            destination: `${process.env.UMAMI_URL}/script.js`,
+          },
+          {
+            source: '/api/send',
+            destination: `${process.env.UMAMI_URL}/api/send`,
+          },
+        ]
+      : [],
   cacheComponents: true,
   partialPrefetching: true,
   agentRules: false,

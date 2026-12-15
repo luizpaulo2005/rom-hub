@@ -84,7 +84,7 @@ com painel para admins e mantenedores e área pública.
 | release_variants | release ↔ device_variants suportadas |
 | release_files | release, url, sha256, size, mirror |
 | release_checks | release, item, status (works/partial/broken/untested), notes |
-| bugs | project, title, description, severity (low/medium/high), foundIn, fixedIn |
+| bugs | project, title, description, severity (low/medium/high), foundIn, fixedIn, sourceComment, sourceReport |
 
 ### Feed e threads
 
@@ -92,12 +92,22 @@ com painel para admins e mantenedores e área pública.
 |---|---|
 | activities | actor, type (project_published/release_published/project_status_changed), project, release, data (jsonb, ex.: `{ from, to }`), createdAt |
 | comments | author, project, release (null = thread do project), parent (resposta, 1 nível), body (markdown), editedAt, deletedAt |
+| bug_reports | reporter, release, variant (opcional), title, description (markdown), status (pending/accepted/rejected/duplicate), bug, rejectionReason, reviewedAt |
 
 - `activities` é gravada pelas actions: `project_published` na primeira vez
   que o project fica `public`, `release_published` na primeira vez que a
   release sai de `draft`.
 - Comentários não entram no feed; o card do feed mostra só a contagem.
 - Comentário apagado é soft delete: vira "deleted" e as respostas ficam.
+- Bug de quem é de fora chega por dois caminhos, e o bug guarda a origem
+  (`sourceComment`/`sourceReport`, "Reported by @user"):
+  - Comentário na thread da release: o dono do project usa "Track as bug",
+    que abre o dialog de bug preenchido; o comentário ganha o selo
+    "Tracked as bug".
+  - Bug report: "Report a bug" na página pública da release. O dono do
+    project faz a triagem na aba Reports de My bugs: accept (cria o bug
+    preenchido), duplicate (liga a um bug existente) ou reject (com motivo).
+    Quem reportou acompanha em My requests.
 
 ### Outros
 
@@ -124,7 +134,11 @@ com painel para admins e mantenedores e área pública.
     release `published`). Resposta só de comentário raiz (1 nível).
 12. Autor edita e apaga o próprio comentário; dono do project e admin apagam
     qualquer comentário da thread. Comentários com rate limit.
-13. Markdown (changelog, comentários, notices) sanitizado na exibição.
+13. Markdown (changelog, comentários, bug reports, notices) sanitizado na
+    exibição.
+14. Bug report só em release `published` de project `public`, por usuário
+    logado e com rate limit. A variante, se informada, é uma das variantes
+    da release. Só o dono do project faz a triagem.
 
 ## 6. Status (`/status`)
 
@@ -168,8 +182,8 @@ com painel para admins e mantenedores e área pública.
 - `/roms`, `/roms/[slug]`: status da ROM e projects públicos
 - `/projects`, `/projects/[slug]`: status, releases publicadas e thread do
   project
-- `/projects/[slug]/[tag]`: changelog, checks, bugs, arquivos e thread da
-  release
+- `/projects/[slug]/[tag]`: changelog, checks, bugs, arquivos, thread da
+  release e "Report a bug"
 - `/status`
 - `/changelog`: `CHANGELOG.md` do hub (opcional)
 - `/sign-in`, `/sign-up` (sem `ALLOW_REGISTRATION`, `/sign-up` redireciona
@@ -181,8 +195,9 @@ com painel para admins e mantenedores e área pública.
 
 - Profile (dialog: nome editável, username, e-mail, cargo, data de cadastro,
   contas conectadas)
-- My requests
-- My projects, My releases, My submissions (maintainer e admin)
+- My requests (pedidos de device e bug reports enviados)
+- My projects, My releases, My bugs (com a aba Reports), My submissions
+  (maintainer e admin)
 - Approvals, Users, Notices (admin)
 - Sign out
 
@@ -195,7 +210,8 @@ com painel para admins e mantenedores e área pública.
 5. Checks e bugs
 6. Área pública + device_requests + feed (`activities`; as actions de
    projects e releases passam a gravar os eventos)
-7. Threads: comments, moderação, rate limit
+7. Threads e bug reports: comments, moderação, rate limit, "Track as bug",
+   bug_reports com triagem, origem do bug
 8. Status e notices
 9. Deploy: compose, pm2, espelho e runner, Caddy, túnel, `/security-audit`
 

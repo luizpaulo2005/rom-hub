@@ -1,5 +1,13 @@
 # rom-hub
 
+## 0.17.5
+
+### Patch Changes
+
+- 6411ffe: Limit the admin role to the user permissions the app uses, dropping impersonate, set-password and delete from /api/auth/admin
+- af492b1: Read the client IP from cf-connecting-ip so auth rate limiting keys on the real visitor
+- 2d1a482: Send security headers (nosniff, frame denial, referrer policy) and hide X-Powered-By
+
 ## 0.17.4
 
 ### Patch Changes

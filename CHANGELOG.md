@@ -1,5 +1,11 @@
 # rom-hub
 
+## 0.12.0
+
+### Minor Changes
+
+- 0b65fca: Add device requests: any user can ask for a device and follow it in My requests, and admins accept (optionally linking a catalog device) or reject them in a new Approvals tab
+
 ## 0.11.0
 
 ### Minor Changes

@@ -1,5 +1,11 @@
 # rom-hub
 
+## 0.21.0
+
+### Minor Changes
+
+- 8e7efd5: Split the specs, variants and checks editor rows into two lines on mobile so every field stays readable
+
 ## 0.20.0
 
 ### Minor Changes

@@ -1,6 +1,7 @@
 'use client'
 
 import { authClient } from '@/auth/client'
+import type { UserRole } from '@/auth/roles'
 import {
   Dialog,
   DialogBody,
@@ -11,6 +12,7 @@ import {
 } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
 import { formatDate } from '@/lib/date'
+import { roleLabels } from '@/lib/labels'
 
 import { ProfileGithub } from './profile-github'
 import { ProfileName } from './profile-name'
@@ -23,17 +25,14 @@ type ProfileDialogProps = {
   onOpenChange: (open: boolean) => void
 }
 
-const roleLabels: Record<string, string> = {
-  user: 'User',
-  maintainer: 'Maintainer',
-  admin: 'Admin',
-}
-
 const ProfileDialog = ({ user, open, onOpenChange }: ProfileDialogProps) => {
   const rows = [
     { label: 'Username', value: user.displayUsername ?? user.username },
     { label: 'Email', value: user.email },
-    { label: 'Role', value: roleLabels[user.role ?? 'user'] },
+    {
+      label: 'Role',
+      value: roleLabels[(user.role ?? 'user') as UserRole] ?? user.role,
+    },
     { label: 'Member since', value: formatDate(user.createdAt) },
   ]
 

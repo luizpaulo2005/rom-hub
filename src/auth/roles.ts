@@ -32,4 +32,13 @@ const admin = ac.newRole({
 
 const roles = { user, maintainer, admin }
 
-export { roles }
+// do menor para o maior acesso; usado nos selects e na validação
+const userRoles = [
+  'user',
+  'maintainer',
+  'admin',
+] as const satisfies (keyof typeof roles)[]
+
+type UserRole = (typeof userRoles)[number]
+
+export { roles, type UserRole, userRoles }

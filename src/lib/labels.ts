@@ -1,3 +1,4 @@
+import type { UserRole } from '@/auth/roles'
 import type {
   BugReportStatus,
   BugSeverity,
@@ -73,6 +74,12 @@ const noticeSeverityLabels: Record<NoticeSeverity, string> = {
   critical: 'Critical',
 }
 
+const roleLabels: Record<UserRole, string> = {
+  user: 'User',
+  maintainer: 'Maintainer',
+  admin: 'Admin',
+}
+
 export {
   bugReportStatusLabels,
   channelLabels,
@@ -81,6 +88,7 @@ export {
   noticeSeverityLabels,
   projectStatusLabels,
   releaseStatusLabels,
+  roleLabels,
   romStatusLabels,
   severityLabels,
   visibilityLabels,

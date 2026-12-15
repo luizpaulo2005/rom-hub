@@ -86,6 +86,19 @@ com painel para admins e mantenedores e área pública.
 | release_checks | release, item, status (works/partial/broken/untested), notes |
 | bugs | project, title, description, severity (low/medium/high), foundIn, fixedIn |
 
+### Feed e threads
+
+| Tabela | Campos |
+|---|---|
+| activities | actor, type (project_published/release_published/project_status_changed), project, release, data (jsonb, ex.: `{ from, to }`), createdAt |
+| comments | author, project, release (null = thread do project), parent (resposta, 1 nível), body (markdown), editedAt, deletedAt |
+
+- `activities` é gravada pelas actions: `project_published` na primeira vez
+  que o project fica `public`, `release_published` na primeira vez que a
+  release sai de `draft`.
+- Comentários não entram no feed; o card do feed mostra só a contagem.
+- Comentário apagado é soft delete: vira "deleted" e as respostas ficam.
+
 ### Outros
 
 | Tabela | Campos |
@@ -105,6 +118,13 @@ com painel para admins e mantenedores e área pública.
 8. Notices `warning`/`critical` ativos viram banner em todas as páginas.
 9. Três eixos de status independentes: aprovação, visibilidade/publicação,
    ciclo de vida.
+10. Feed filtra a visibilidade na leitura, com a mesma função da regra 2:
+    project que volta a `private` some do feed.
+11. Comentário só em item público (project `public`; na thread da release,
+    release `published`). Resposta só de comentário raiz (1 nível).
+12. Autor edita e apaga o próprio comentário; dono do project e admin apagam
+    qualquer comentário da thread. Comentários com rate limit.
+13. Markdown (changelog, comentários, notices) sanitizado na exibição.
 
 ## 6. Status (`/status`)
 
@@ -140,14 +160,16 @@ com painel para admins e mantenedores e área pública.
 
 ### Públicas
 
-- `/`: landing do rom.hub. Hero com "Browse devices" e "Become a maintainer",
-  números reais (devices suportados, projects ativos, releases publicadas),
-  Latest releases, Request support
+- `/`: feed global estilo GitHub, paginado. Card por evento (quem, o quê,
+  project/release, nº de comentários). Sem login, hero compacto no topo com
+  "Browse devices" e "Become a maintainer"; comentar pede login
 - `/brands`, `/brands/[slug]`
 - `/devices`, `/devices/[codename]`: specs, variantes, projects públicos
 - `/roms`, `/roms/[slug]`: status da ROM e projects públicos
-- `/projects`, `/projects/[slug]`: status e releases publicadas
-- `/projects/[slug]/[tag]`: changelog, checks, bugs, arquivos
+- `/projects`, `/projects/[slug]`: status, releases publicadas e thread do
+  project
+- `/projects/[slug]/[tag]`: changelog, checks, bugs, arquivos e thread da
+  release
 - `/status`
 - `/changelog`: `CHANGELOG.md` do hub (opcional)
 - `/sign-in`, `/sign-up` (sem `ALLOW_REGISTRATION`, `/sign-up` redireciona
@@ -171,9 +193,11 @@ com painel para admins e mantenedores e área pública.
 3. Catálogo: CRUD + specs + fila de aprovação
 4. Projects e releases: arquivos e variantes
 5. Checks e bugs
-6. Área pública + device_requests
-7. Status e notices
-8. Deploy: compose, pm2, espelho e runner, Caddy, túnel, `/security-audit`
+6. Área pública + device_requests + feed (`activities`; as actions de
+   projects e releases passam a gravar os eventos)
+7. Threads: comments, moderação, rate limit
+8. Status e notices
+9. Deploy: compose, pm2, espelho e runner, Caddy, túnel, `/security-audit`
 
-Depois: co-mantenedores, seguir/notificar, monitor externo de uptime,
-migração para Vercel.
+Depois: co-mantenedores, seguir/notificar (feed personalizado sobre a
+`activities`), monitor externo de uptime, migração para Vercel.

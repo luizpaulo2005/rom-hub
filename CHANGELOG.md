@@ -1,5 +1,11 @@
 # rom-hub
 
+## 0.19.0
+
+### Minor Changes
+
+- 671c495: Let users ask to become maintainers, with an admin review queue that promotes them on accept
+
 ## 0.18.0
 
 ### Minor Changes

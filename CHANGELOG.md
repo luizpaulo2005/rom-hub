@@ -1,5 +1,11 @@
 # rom-hub
 
+## 0.22.0
+
+### Minor Changes
+
+- e1e51dc: Invite users to become maintainers with a banner at the top of the feed, showing the review state while a request is pending
+
 ## 0.21.0
 
 ### Minor Changes

@@ -9,6 +9,7 @@ import { buttonVariants } from '@/components/ui/button'
 
 import { FeedItem } from './_components/feed-item'
 import { Hero } from './_components/hero'
+import { MaintainerBanner } from './_components/maintainer-banner'
 import { getFeed } from './_lib/feed'
 
 type HomeProps = Pick<PageProps<'/'>, 'searchParams'>
@@ -63,6 +64,7 @@ const Page = ({ searchParams }: PageProps<'/'>) => {
     <div className="mx-auto w-full max-w-3xl px-4 py-10">
       <Suspense fallback={null}>
         <Hero />
+        <MaintainerBanner />
       </Suspense>
       <Section
         title="Latest activity"

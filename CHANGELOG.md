@@ -1,5 +1,17 @@
 # rom-hub
 
+## 0.7.0
+
+### Minor Changes
+
+- 0d52252: Add release checks, copied from the previous release as untested, and the My bugs page where maintainers track known issues by found in and fixed in releases
+- 32435ae: Add projects and releases with supported variants and files, and the My projects and My releases pages where maintainers manage their own builds
+
+### Patch Changes
+
+- 5711dba: Disable Next.js agent rules generation
+- 273b15f: Plan bug reports with triage and tracking comments as bugs
+
 ## 0.6.0
 
 ### Minor Changes

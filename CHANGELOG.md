@@ -1,5 +1,11 @@
 # rom-hub
 
+## 0.27.0
+
+### Minor Changes
+
+- d0e1c42: Show the changelog of every version on the status page
+
 ## 0.26.0
 
 ### Minor Changes

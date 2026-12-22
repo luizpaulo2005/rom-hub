@@ -63,15 +63,18 @@ const RomView = async ({
         >
           {rom.projects.length > 0 ? (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {rom.projects.map(({ slug, name, status, device }) => (
-                <ProjectCard
-                  key={slug}
-                  slug={slug}
-                  name={name}
-                  status={status}
-                  subtitle={`${device.marketName} (${device.codename})`}
-                />
-              ))}
+              {rom.projects.map(
+                ({ slug, name, status, distribution, device }) => (
+                  <ProjectCard
+                    key={slug}
+                    slug={slug}
+                    name={name}
+                    status={status}
+                    distribution={distribution}
+                    subtitle={`${device.marketName} (${device.codename})`}
+                  />
+                ),
+              )}
             </div>
           ) : (
             <EmptyState>No public projects for this ROM yet.</EmptyState>

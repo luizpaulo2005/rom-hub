@@ -5,7 +5,10 @@ import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { deleteProject } from '@/actions/projects'
 import { ConfirmDeleteDialog } from '@/components/confirm-delete-dialog'
 import { DataTable, type DataTableColumn } from '@/components/data-table'
-import { ProjectStatusBadge } from '@/components/status-badges'
+import {
+  ProjectDistributionBadge,
+  ProjectStatusBadge,
+} from '@/components/status-badges'
 import { Button } from '@/components/ui/button'
 import { useDialog } from '@/hooks/use-dialog'
 import { visibilityLabels } from '@/lib/labels'
@@ -44,6 +47,12 @@ const PageContent = ({ projects, deviceOptions, romOptions }: Projects) => {
     {
       header: 'Status',
       cell: ({ status }) => <ProjectStatusBadge status={status} />,
+    },
+    {
+      header: 'Distribution',
+      cell: ({ distribution }) => (
+        <ProjectDistributionBadge distribution={distribution} />
+      ),
     },
     {
       header: 'Visibility',

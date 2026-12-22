@@ -6,6 +6,7 @@ import type {
   CheckStatus,
   DeviceRequestStatus,
   NoticeSeverity,
+  ProjectDistribution,
   ProjectStatus,
   ProjectVisibility,
   ReleaseChannel,
@@ -19,6 +20,11 @@ const projectStatusLabels: Record<ProjectStatus, string> = {
   beta: 'Beta',
   paused: 'Paused',
   discontinued: 'Discontinued',
+}
+
+const projectDistributionLabels: Record<ProjectDistribution, string> = {
+  official: 'Official',
+  unofficial: 'Unofficial',
 }
 
 const visibilityLabels: Record<ProjectVisibility, string> = {
@@ -97,6 +103,7 @@ export {
   checkStatusLabels,
   deviceRequestStatusLabels,
   noticeSeverityLabels,
+  projectDistributionLabels,
   projectStatusLabels,
   releaseStatusLabels,
   roleLabels,

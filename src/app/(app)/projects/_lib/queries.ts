@@ -18,7 +18,7 @@ const ownerColumns = {
 const getProjects = () =>
   db.query.projects.findMany({
     where: publicProject,
-    columns: { slug: true, name: true, status: true },
+    columns: { slug: true, name: true, status: true, distribution: true },
     orderBy: { name: 'asc' },
     with: {
       device: { columns: { marketName: true, codename: true } },
@@ -36,6 +36,7 @@ const getProject = cache((slug: string) =>
       slug: true,
       name: true,
       status: true,
+      distribution: true,
       repos: true,
     },
     with: {
@@ -73,6 +74,7 @@ const getRelease = cache((slug: string, versionTag: string) =>
           name: true,
           slug: true,
           status: true,
+          distribution: true,
         },
         with: {
           device: { columns: { marketName: true, codename: true } },

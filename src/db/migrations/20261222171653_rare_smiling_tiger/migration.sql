@@ -1,0 +1,1 @@
+ALTER TABLE "projects" ADD COLUMN "distribution" text DEFAULT 'unofficial' NOT NULL;

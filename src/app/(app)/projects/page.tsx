@@ -21,12 +21,13 @@ const ProjectList = async () => {
 
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {projects.map(({ slug, name, status, rom, device }) => (
+      {projects.map(({ slug, name, status, distribution, rom, device }) => (
         <ProjectCard
           key={slug}
           slug={slug}
           name={name}
           status={status}
+          distribution={distribution}
           subtitle={`${rom.name} · ${device.marketName} (${device.codename})`}
         />
       ))}

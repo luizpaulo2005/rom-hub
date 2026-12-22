@@ -14,7 +14,9 @@ import { roms } from './roms'
 
 const projectVisibilities = ['public', 'private'] as const
 const projectStatuses = ['active', 'beta', 'paused', 'discontinued'] as const
+const projectDistributions = ['official', 'unofficial'] as const
 
+type ProjectDistribution = (typeof projectDistributions)[number]
 type ProjectVisibility = (typeof projectVisibilities)[number]
 type ProjectStatus = (typeof projectStatuses)[number]
 type ProjectRepo = { label: string; url: string }
@@ -41,6 +43,11 @@ const projects = pgTable(
     repos: jsonb().$type<ProjectRepo[]>().default([]).notNull(),
     visibility: text().$type<ProjectVisibility>().default('private').notNull(),
     status: text().$type<ProjectStatus>().default('active').notNull(),
+    // official = a equipe da ROM reconhece a build; declarado pelo mantenedor
+    distribution: text()
+      .$type<ProjectDistribution>()
+      .default('unofficial')
+      .notNull(),
     // primeira vez que ficou public; não é limpo se voltar a private
     publishedAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
@@ -57,6 +64,8 @@ const projects = pgTable(
 )
 
 export {
+  type ProjectDistribution,
+  projectDistributions,
   projects,
   type ProjectRepo,
   type ProjectStatus,

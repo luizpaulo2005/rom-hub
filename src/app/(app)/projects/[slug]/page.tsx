@@ -8,7 +8,10 @@ import { DataTable, type DataTableColumn } from '@/components/data-table'
 import { PageHeader } from '@/components/page-header'
 import { PageLoader } from '@/components/page-loader'
 import { Section } from '@/components/section'
-import { ProjectStatusBadge } from '@/components/status-badges'
+import {
+  ProjectDistributionBadge,
+  ProjectStatusBadge,
+} from '@/components/status-badges'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
 import { formatDay } from '@/lib/date'
@@ -79,7 +82,12 @@ const ProjectView = async ({
       {project.status === 'discontinued' && <DiscontinuedNotice />}
       <PageHeader
         title={project.name}
-        aside={<ProjectStatusBadge status={project.status} />}
+        aside={
+          <>
+            <ProjectDistributionBadge distribution={project.distribution} />
+            <ProjectStatusBadge status={project.status} />
+          </>
+        }
         description={
           <>
             <Link

@@ -32,9 +32,17 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
-import { projectStatuses, projectVisibilities } from '@/db/schema'
+import {
+  projectDistributions,
+  projectStatuses,
+  projectVisibilities,
+} from '@/db/schema'
 import { useActionMutation } from '@/hooks/use-action-mutation'
-import { projectStatusLabels, visibilityLabels } from '@/lib/labels'
+import {
+  projectDistributionLabels,
+  projectStatusLabels,
+  visibilityLabels,
+} from '@/lib/labels'
 import { slugify } from '@/lib/slug'
 import {
   type ProjectFormInput,
@@ -47,6 +55,11 @@ import { ReposEditor } from './repos-editor'
 const statusItems = projectStatuses.map((value) => ({
   value,
   label: projectStatusLabels[value],
+}))
+
+const distributionItems = projectDistributions.map((value) => ({
+  value,
+  label: projectDistributionLabels[value],
 }))
 
 const visibilityItems = projectVisibilities.map((value) => ({
@@ -71,6 +84,7 @@ const toFormValues = (
   repos: project?.repos ?? [],
   visibility: project?.visibility ?? 'private',
   status: project?.status ?? 'active',
+  distribution: project?.distribution ?? 'unofficial',
 })
 
 type ProjectFormProps = {
@@ -230,6 +244,41 @@ const ProjectForm = ({
             />
             <FieldDescription>Only approved ROMs.</FieldDescription>
             <FieldError errors={[errors.romId]} />
+          </Field>
+          <Field data-invalid={!!errors.distribution} className="sm:col-span-2">
+            <FieldLabel htmlFor="project-distribution">Distribution</FieldLabel>
+            <Controller
+              control={control}
+              name="distribution"
+              render={({ field }) => (
+                <Select
+                  items={distributionItems}
+                  value={field.value}
+                  onValueChange={(value) => value && field.onChange(value)}
+                  disabled={isPending}
+                >
+                  <SelectTrigger
+                    id="project-distribution"
+                    ref={field.ref}
+                    className="w-full"
+                    onBlur={field.onBlur}
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {distributionItems.map(({ value, label }) => (
+                      <SelectItem key={value} value={value}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
+            <FieldDescription>
+              Choose Official only if the ROM team recognizes this build.
+            </FieldDescription>
+            <FieldError errors={[errors.distribution]} />
           </Field>
           <Field data-invalid={!!errors.status}>
             <FieldLabel htmlFor="project-status">Status</FieldLabel>

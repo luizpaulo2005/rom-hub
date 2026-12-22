@@ -10,7 +10,10 @@ import { MarkdownContent } from '@/components/markdown'
 import { PageHeader } from '@/components/page-header'
 import { PageLoader } from '@/components/page-loader'
 import { Section } from '@/components/section'
-import { CheckStatusBadge } from '@/components/status-badges'
+import {
+  CheckStatusBadge,
+  ProjectDistributionBadge,
+} from '@/components/status-badges'
 import { Badge } from '@/components/ui/badge'
 import { formatDay } from '@/lib/date'
 import { channelLabels } from '@/lib/labels'
@@ -102,9 +105,14 @@ const ReleaseView = async ({ params }: ReleaseParams) => {
       <PageHeader
         title={<span className="font-mono">{release.versionTag}</span>}
         aside={
-          <Badge variant={release.channel === 'beta' ? 'secondary' : 'outline'}>
-            {channelLabels[release.channel]}
-          </Badge>
+          <>
+            <ProjectDistributionBadge distribution={project.distribution} />
+            <Badge
+              variant={release.channel === 'beta' ? 'secondary' : 'outline'}
+            >
+              {channelLabels[release.channel]}
+            </Badge>
+          </>
         }
         description={
           <Link

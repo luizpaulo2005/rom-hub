@@ -21,7 +21,7 @@ const getRom = cache((slug: string) =>
     with: {
       projects: {
         where: publicProject,
-        columns: { slug: true, name: true, status: true },
+        columns: { slug: true, name: true, status: true, distribution: true },
         orderBy: { name: 'asc' },
         with: { device: { columns: { marketName: true, codename: true } } },
       },

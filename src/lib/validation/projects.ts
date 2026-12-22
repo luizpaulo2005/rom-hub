@@ -1,7 +1,12 @@
 import { createInsertSchema } from 'drizzle-orm/zod'
 import { z } from 'zod'
 
-import { projects, projectStatuses, projectVisibilities } from '@/db/schema'
+import {
+  projectDistributions,
+  projects,
+  projectStatuses,
+  projectVisibilities,
+} from '@/db/schema'
 
 import { requiredText, slug } from './fields'
 
@@ -25,6 +30,7 @@ const projectFormSchema = createInsertSchema(projects, {
   repos: reposSchema,
   visibility: z.enum(projectVisibilities),
   status: z.enum(projectStatuses),
+  distribution: z.enum(projectDistributions),
 }).pick({
   deviceId: true,
   romId: true,
@@ -33,6 +39,7 @@ const projectFormSchema = createInsertSchema(projects, {
   repos: true,
   visibility: true,
   status: true,
+  distribution: true,
 })
 
 type ProjectFormInput = z.input<typeof projectFormSchema>

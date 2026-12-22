@@ -29,7 +29,7 @@ const getDevice = cache((codename: string) =>
       },
       projects: {
         where: publicProject,
-        columns: { slug: true, name: true, status: true },
+        columns: { slug: true, name: true, status: true, distribution: true },
         orderBy: { name: 'asc' },
         with: { rom: { columns: { name: true } } },
       },

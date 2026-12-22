@@ -94,15 +94,18 @@ const DeviceView = async ({
         >
           {device.projects.length > 0 ? (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {device.projects.map(({ slug, name, status, rom }) => (
-                <ProjectCard
-                  key={slug}
-                  slug={slug}
-                  name={name}
-                  status={status}
-                  subtitle={rom.name}
-                />
-              ))}
+              {device.projects.map(
+                ({ slug, name, status, distribution, rom }) => (
+                  <ProjectCard
+                    key={slug}
+                    slug={slug}
+                    name={name}
+                    status={status}
+                    distribution={distribution}
+                    subtitle={rom.name}
+                  />
+                ),
+              )}
             </div>
           ) : (
             <EmptyState>No public projects for this device yet.</EmptyState>

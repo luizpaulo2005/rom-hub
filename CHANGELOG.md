@@ -1,5 +1,11 @@
 # rom-hub
 
+## 0.25.0
+
+### Minor Changes
+
+- c0914fb: Count release views and recognize repeat visits in Umami with FingerprintJS, only after the visitor accepts it in a consent banner, and describe it in the privacy policy
+
 ## 0.24.1
 
 ### Patch Changes

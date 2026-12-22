@@ -16,11 +16,12 @@ import { site } from '@/lib/site'
 import { type Check, getSystemStatus } from '@/lib/status'
 
 import packageJson from '../../../../package.json'
+import { Changelog } from './_components/changelog'
 import { getStatusNotices, type StatusNotice } from './_lib/queries'
 
 const metadata: Metadata = {
   title: 'Status',
-  description: `Current state of ${site.name} and its notices.`,
+  description: `Current state of ${site.name}, its notices and changelog.`,
 }
 
 type Component = {
@@ -175,9 +176,13 @@ const Page = () => {
         title="Status"
         description={`Current state of ${site.name}.`}
       />
-      <Suspense fallback={<PageLoader />}>
-        <StatusView />
-      </Suspense>
+      <div className="flex flex-col gap-10">
+        <Suspense fallback={<PageLoader />}>
+          <StatusView />
+        </Suspense>
+        {/* fora do Suspense: é estático, não espera o banco */}
+        <Changelog />
+      </div>
     </div>
   )
 }

@@ -46,6 +46,11 @@ const nextConfig: NextConfig = {
         loaders: ['@tailwindcss/turbopack'],
         as: '*.css',
       },
+      // o /status importa o CHANGELOG.md; embutido no build porque o
+      // standalone não leva o arquivo
+      '*.md': {
+        type: 'text',
+      },
     },
   },
 }

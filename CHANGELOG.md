@@ -1,5 +1,11 @@
 # rom-hub
 
+## 0.26.0
+
+### Minor Changes
+
+- d5e2005: Mark projects as official or unofficial, shown on project cards, project and release pages and My projects
+
 ## 0.25.0
 
 ### Minor Changes

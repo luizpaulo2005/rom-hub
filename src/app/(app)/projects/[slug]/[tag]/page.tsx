@@ -19,10 +19,12 @@ import { bugsInRelease } from '@/lib/release-bugs'
 import { DiscontinuedNotice } from '../../_components/discontinued-notice'
 import { Discussion } from '../../_components/discussion'
 import {
+  countReleaseViews,
   getOwnerReleases,
   getRelease,
   type ReleaseDetails,
 } from '../../_lib/queries'
+import { RecordView } from './_components/record-view'
 import { BugList } from './_components/release-bugs'
 import { ReleaseFiles } from './_components/release-files'
 import { ReportBug } from './_components/report-bug'
@@ -77,6 +79,8 @@ const ReleaseView = async ({ params }: ReleaseParams) => {
       ? await getOwnerReleases(project.id)
       : null
 
+  const views = await countReleaseViews(release.id)
+
   // o DataTable usa id como key; o item é único dentro da release
   const checks = release.checks.map((check) => ({ ...check, id: check.item }))
 
@@ -88,10 +92,12 @@ const ReleaseView = async ({ params }: ReleaseParams) => {
       value: release.securityPatch && formatDay(release.securityPatch),
     },
     { label: 'Device', value: project.device.codename, mono: true },
+    { label: 'Views', value: views.toLocaleString('en-US') },
   ]
 
   return (
     <>
+      <RecordView releaseId={release.id} />
       {project.status === 'discontinued' && <DiscontinuedNotice />}
       <PageHeader
         title={<span className="font-mono">{release.versionTag}</span>}
@@ -110,7 +116,7 @@ const ReleaseView = async ({ params }: ReleaseParams) => {
         }
       />
       <div className="flex flex-col gap-10">
-        <dl className="ring-foreground/10 grid gap-4 rounded-xl p-4 ring-1 sm:grid-cols-4">
+        <dl className="ring-foreground/10 grid gap-4 rounded-xl p-4 ring-1 sm:grid-cols-5">
           {facts.map(({ label, value, mono }) => (
             <div key={label} className="flex flex-col gap-1">
               <dt className="text-muted-foreground text-xs">{label}</dt>

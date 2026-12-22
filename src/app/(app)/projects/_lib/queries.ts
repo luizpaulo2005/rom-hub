@@ -1,6 +1,8 @@
+import { eq } from 'drizzle-orm'
 import { cache } from 'react'
 
 import { db } from '@/db'
+import { releaseViews } from '@/db/schema'
 import { bugOriginWith } from '@/lib/bug-origin'
 import { publicProject, publicRelease } from '@/lib/public'
 
@@ -113,6 +115,9 @@ const getRelease = cache((slug: string, versionTag: string) =>
   }),
 )
 
+const countReleaseViews = (releaseId: string) =>
+  db.$count(releaseViews, eq(releaseViews.releaseId, releaseId))
+
 // todas as releases do project, drafts inclusive: só para o dono, no
 // "Mark as fixed" da página da release
 const getOwnerReleases = (projectId: string) =>
@@ -133,6 +138,7 @@ type ReleaseDetails = NonNullable<Awaited<ReturnType<typeof getRelease>>>
 type OwnerRelease = Awaited<ReturnType<typeof getOwnerReleases>>[number]
 
 export {
+  countReleaseViews,
   getOwnerReleases,
   getProject,
   getProjects,

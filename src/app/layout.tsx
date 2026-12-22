@@ -2,8 +2,8 @@ import './globals.css'
 
 import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono as GeistMono } from 'next/font/google'
-import Script from 'next/script'
 
+import { Analytics } from '@/components/analytics'
 import { Toaster } from '@/components/ui/sonner'
 import { env } from '@/lib/env'
 import { brandColors, site } from '@/lib/site'
@@ -64,17 +64,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           <ProgressProvider>
             <Toaster richColors />
             {children}
+            <Analytics websiteId={env.NEXT_PUBLIC_UMAMI_WEBSITE_ID} />
           </ProgressProvider>
         </ThemeProvider>
-        {/* analytics sem cookies; o /stats.js é o rewrite para o Umami */}
-        {env.NEXT_PUBLIC_UMAMI_WEBSITE_ID && (
-          <Script
-            src="/stats.js"
-            data-website-id={env.NEXT_PUBLIC_UMAMI_WEBSITE_ID}
-            data-do-not-track="true"
-            data-exclude-search="true"
-          />
-        )}
       </body>
     </html>
   )

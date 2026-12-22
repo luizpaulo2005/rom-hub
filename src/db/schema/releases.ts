@@ -114,6 +114,22 @@ const releaseChecks = pgTable(
   ],
 )
 
+// 1 linha por visitante por dia (UTC). O visitorHash muda por release e por
+// dia, então não liga as visitas da mesma pessoa
+const releaseViews = pgTable(
+  'release_views',
+  {
+    releaseId: uuid()
+      .notNull()
+      .references(() => releases.id, { onDelete: 'cascade' }),
+    day: date({ mode: 'string' }).notNull(),
+    visitorHash: text().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.releaseId, table.day, table.visitorHash] }),
+  ],
+)
+
 export {
   checkStatuses,
   type CheckStatus,
@@ -125,4 +141,5 @@ export {
   type ReleaseStatus,
   releaseStatuses,
   releaseVariants,
+  releaseViews,
 }

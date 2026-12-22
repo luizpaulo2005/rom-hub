@@ -1,0 +1,147 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "47070ff9-c275-476e-9cca-504d840cc724",
+  "prevIds": [
+    "d20968b1-43bd-41f5-af29-d2519bbc4163"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "release_views"
+      ],
+      "writes": [
+        "s|tbl|public.release_views",
+        "n|tbl|public.release_views",
+        "e|tbl|public.release_views",
+        "n|rel|public.release_views",
+        "n|type|public.release_views",
+        "n|rel|public.release_views_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "release_views"
+      ],
+      "writes": [
+        "s|fk|public.release_views.release_views_releaseId_releases_id_fkey",
+        "n|fk|public.release_views.release_views_releaseId_releases_id_fkey",
+        "e|fk|public.release_views.release_views_releaseId_releases_id_fkey",
+        "n|con|public.release_views.release_views_releaseId_releases_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.release_views",
+        "n|sch|public",
+        "n|tbl|public.releases",
+        "n|sch|public",
+        "n|col|public.release_views.releaseId",
+        "n|col|public.releases.id",
+        "e|uniqueness|public.releases.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "release_views",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "release_views",
+        "name": "releaseId",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "release_views",
+        "name": "day",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "release_views",
+        "name": "visitorHash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "release_views",
+        "name": "release_views_releaseId_releases_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "releaseId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "releases",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "release_views",
+        "name": "release_views_pkey",
+        "columns": [
+          "releaseId",
+          "day",
+          "visitorHash"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}
